@@ -49,7 +49,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const PIP = (mood, o = {}) => pieceSVG('p', 'w', { mood, crown: true, ...o });
 const who = (w, mood) => (w === 'p' ? PIP(mood) : pieceSVG(w, 'w', { mood }));
 function toast(t) { let e = $('#toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); app.append(e); } e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); }
-async function share(text) { const url = window.PIP_LINK || ''; if (tg()?.openTelegramLink && url) return tg().openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); try { await navigator.clipboard.writeText(text + (url ? '\n' + url : '')); toast(u('copied')); } catch { toast(text); } }
+const BOT = 'https://t.me/PaperCrownChessBot';
+async function share(text, to) { const url = BOT + '?startapp' + (to ? '=' + to : ''); if (tg()?.openTelegramLink && url) return tg().openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); try { await navigator.clipboard.writeText(text + (url ? '\n' + url : '')); toast(u('copied')); } catch { toast(text); } }
 const bmap = c => { const m = {}; for (const r of c.board()) for (const p of r) if (p) m[p.square] = { t: p.type, c: p.color }; return m; };
 const kingOf = (c, col) => Object.entries(bmap(c)).find(([, p]) => p.t === 'k' && p.c === col)[0];
 
@@ -81,7 +82,7 @@ function path() {
 let at = null; // открытый урок: { id, i, miss }
 function lesson(l, from) { at = { id: l.id, i: from?.i || 0, miss: from?.miss || 0 }; run({ at, steps: l.steps, title: T(l.title), exit: () => { at = null; go('path'); }, done: miss => { at = null; const st = miss === 0 ? 3 : miss < 3 ? 2 : 1; S.done[l.id] = Math.max(S.done[l.id] || 0, st); bump(); finish(l, st); } }); }
 function finish(l, st) {
-  const nx = nextLesson(), pip = l.id === 'pip'; snd('win'); acts = { next: () => lesson(nx), map: () => go('path'), share: () => share(T(["This pawn is one step from becoming a queen. And that move loses the game! What would you do?", 'Пешка в одном шаге от ферзя. И этот ход проигрывает партию! А как сыграешь ты?'])) };
+  const nx = nextLesson(), pip = l.id === 'pip'; snd('win'); acts = { next: () => lesson(nx), map: () => go('path'), share: () => share(T(["This pawn is one step from becoming a queen. And that move loses the game! What would you do?", 'Пешка в одном шаге от ферзя. И этот ход проигрывает партию! А как сыграешь ты?']), 'pip') };
   app.innerHTML = `<div class="end" style="grid-row:1/-1">${pip ? pieceSVG('n', 'w', { mood: 'joy', crown: true }) : who(l.icon === 'boss' ? 'p' : l.icon, 'joy')}<div class="stars">${[0, 1, 2].map(i => `<span class="${i < st ? '' : 'off'}">${ico.star}</span>`).join('')}</div><h1>${pip ? T(['Pip won his own way', 'Пип победил по-своему']) : T(['Lesson complete', 'Урок пройден'])}</h1><p>${pip ? T(['He gave up the crown and saved everyone. Want to learn to see moves like this?', 'Он отказался от короны и спас всех. Хочешь научиться видеть такие ходы?']) : `${T(l.title)}. ${T(['Day streak:', 'Дней подряд:'])} ${streak()}`}</p><div>${pip ? `<button class="big" data-a="share">${u('share')}</button>` : ''}${S.done[nx.id] ? '' : `<button class="${pip ? 'soft' : 'big'}" data-a="next">${T(nx.title)}</button>`}<button class="soft" data-a="map">${u('map')}</button></div></div>`;
 }
 function run({ steps, exit, done, at }) {
@@ -181,7 +182,7 @@ function daily() {
   <div class="three">${set.map((p, k) => `<button data-a="solve" data-v="${k}">${pieceSVG(P[k], got[k] != null ? 'w' : 'b', { mood: got[k] != null ? 'joy' : 'smug', crown: P[k] === 'p' && got[k] != null })}<span>${T(N[k])}</span></button>`).join('')}</div>
   <div class="week">${wk}</div><p>${st ? T([`${st} day${st > 1 ? 's' : ''} in a row.`, `${st} ${plur(st, 'день', 'дня', 'дней')} подряд.`]) : T(['Start your streak today.', 'Начни серию сегодня.'])}</p>
   <button class="big" data-a="${all ? 'share' : 'solve'}" data-v="${[0, 1, 2].find(k => got[k] == null) ?? 0}">${all ? u('share') : T(['Solve', 'Решать'])}</button></main>`, {
-    solve: k => solve(+k), share: () => share(T([`Pip, day ${dayNo}: `, `Пип, день ${dayNo}: `]) + got.map(x => (x ? '⭐' : '☆')).join('') + '. ' + T(['Can you do better?', 'Сможешь лучше?'])),
+    solve: k => solve(+k), share: () => share(T([`Pip, day ${dayNo}: `, `Пип, день ${dayNo}: `]) + got.map(x => (x ? '⭐' : '☆')).join('') + '. ' + T(['Can you do better?', 'Сможешь лучше?']), 'daily'),
   });
   function solve(k) { const res = ok => { const r = S.days[day()] || [null, null, null]; r[k] = r[k] == null ? ok : r[k] || ok; S.days[day()] = r; if (r.every(x => x != null)) bump(); else save(); };
     run({ steps: [{ k: 'line', pz: set[k], res }], exit: () => go('daily'), done: () => { const r = S.days[day()], nx = [0, 1, 2].find(j => r[j] == null); if (nx != null) solve(nx); else { snd('win'); go('daily'); } } }); }
