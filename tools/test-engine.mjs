@@ -1,0 +1,4 @@
+import { think } from '../app/engine.js'; import { Chess } from '../app/chess.js';
+if(process.argv[2]==='m'){for(const [f,w] of [['6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1','Qd8#'],['6k1/5ppp/8/3q4/8/2N3b1/5PPP/6K1 w - - 0 1','Nxd5'],['8/3p1P1R/2p1k3/3nP3/3PK3/1r6/8/8 w - - 1 43','f8=N#'],['r3k3/pp3ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1','Nc7+']]){const g=think(f,2);console.log(g===w?'✓':'✗',g,'ждали',w)}process.exit()}
+function game(a,b){const c=new Chess();let mx=0;while(!c.isGameOver()&&c.history().length<110){const t=Date.now();const m=think(c.fen(),c.turn()=='w'?a:b);mx=Math.max(mx,Date.now()-t);c.move(m)}return [a,b,c.isCheckmate()?(c.turn()=='w'?'чёрные':'белые'):'ничья/стоп',c.history().length,mx+'мс', c.board().flat().filter(Boolean).map(p=>p.type+p.color).length]}
+const [x,y]=process.argv.slice(2).map(Number); console.log(...game(x,y));

@@ -1,0 +1,19 @@
+import subprocess,re,numpy as np,wave
+SR=48000; START=3.98
+raw=subprocess.run(['ffmpeg','-v','error','-i','vo_raw.wav','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
+a=np.frombuffer(raw,np.float32)
+log=subprocess.run(['ffmpeg','-hide_banner','-i','vo_raw.wav','-af','silencedetect=noise=-38dB:d=0.2','-f','null','-'],capture_output=True,text=True).stderr
+st=[float(x) for x in re.findall(r'silence_start: ([\d.]+)',log)]; en=[float(x) for x in re.findall(r'silence_end: ([\d.]+)',log)]
+# свои паузы для драматургии: (момент в исходнике, длина)
+keep={9.45:.42,12.95:.3,17.70:.36,25.84:.34,28.70:.42,30.26:.42,36.20:.3,37.09:.55,44.47:.36,47.66:.16,48.22:.3}
+out=[]; pos=START-.02
+for s,e in zip(st,en):
+    if e<START+.1: continue
+    L=next((v for k,v in keep.items() if abs(k-s)<.06),min(e-s,.24))
+    L=min(L,e-s) if L<e-s else L
+    out.append(a[int(pos*SR):int((s+L/2)*SR)]); pos=e-L/2
+out.append(a[int(pos*SR):])
+f=int(.006*SR); r=np.linspace(0,1,f)
+for i,x in enumerate(out):
+    x=x.copy(); x[:f]*=r; x[-f:]*=r[::-1]; out[i]=x
+y=np.concatenate(out); w=wave.open('vo_cut.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y,-1,1)*32767).astype('<i2').tobytes()); w.close(); print(round(len(y)/SR,2))

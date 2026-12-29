@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+.env*
+# скачанная база Lichess и выборки из неё
+data/
+# скриншоты проверок
+tools/shots/
+# готовые ролики и промежуточный звук, собираются video/build.sh
+video/out/
+video/mix.wav
+video/mix_raw.wav
+video/vo_cut.wav
+video/words_raw.json

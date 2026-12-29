@@ -1,0 +1,8 @@
+<!DOCTYPE html><body style="margin:0;background:#0d5f69;font:14px sans-serif"><div id=a></div><script type=module>
+import {pieceSVG,C} from '/app/pieces.js';
+let h='';const T='prnbqk';
+const row=(c,o,s)=>'<div style="display:flex">'+[...T].map((t,i)=>`<div style="width:${s}px;height:${s}px;background:${i%2?C.light:C.dark}">${pieceSVG(t,c,o)}</div>`).join('')+'</div>';
+h+=row('w',{},150)+row('b',{mood:'smug'},150);
+h+='<div style="display:flex">'+['smile','joy','sad','worry','shock','angry','smug','talk','sleep'].map((m,i)=>`<div style="width:100px;height:100px;background:${i%2?C.light:C.dark}">${pieceSVG('p','w',{mood:m,crown:true})}</div>`).join('')+'</div>';
+h+='<div style="display:flex">'+['smile','joy','shock','angry'].map((m,i)=>`<div style="width:100px;height:100px;background:${i%2?C.light:C.dark}">${pieceSVG('n','w',{mood:m,crown:true})}</div>`).join('')+['r','q','k','n','b'].map((t,i)=>`<div style="width:100px;height:100px;background:${i%2?C.light:C.dark}">${pieceSVG(t,'b',{mood:'joy'})}</div>`).join('')+'</div>';
+h+=row('w',{},44)+row('b',{mood:'angry'},44);a.innerHTML=h;document.title='ok'</script>
