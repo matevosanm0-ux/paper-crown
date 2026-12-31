@@ -85,4 +85,10 @@ export function piece(type, color, opt = {}) {
   return s;
 }
 export const pieceSVG = (t, c, o = {}, cls = 'pc') => `<svg class="${cls}" viewBox="-4 -8 108 108" aria-hidden="true">${piece(t, c, o)}</svg>`;
+// тень пешки: стоит на клетке, через которую пешка перепрыгнула (взятие на проходе). light — для тёмного фона
+export const PAWN = 'M27 94 Q19 94 19 87 Q19 80 27 80 H32 C36.5 71 39 66 39.5 59 H37 Q33 55 37 51 H37.5 A21.5 21.5 0 1 1 62.5 51 H63 Q67 55 63 59 H60.5 C61 66 63.5 71 68 80 H73 Q81 80 81 87 Q81 94 73 94Z';
+export const ghostSVG = ({ light, mood } = {}, cls = 'pc') => {
+  const [f, l, d] = light ? ['#a99cff', '#f1edff', '#2f2670'] : ['#7466e8', '#3a2fa0', '#2f2670'], eye = x => `<ellipse cx="${x}" cy="33" rx="6" ry="7.6" fill="#fff"/><circle cx="${x}" cy="33" r="3.7" fill="${d}"/>`;
+  return `<svg class="${cls} gh" viewBox="-4 -8 108 108" aria-hidden="true"><g transform="translate(8.5 15.5) scale(.83)"><path d="${PAWN}" fill="${f}" fill-opacity="${light ? .75 : .6}"/><path d="${PAWN}" fill="none" stroke="${l}" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"/>${eye(41.6)}${eye(58.4)}${mood === 'joy' ? `<path d="M44 43 Q50 50 56 43" fill="none" stroke="${d}" stroke-width="2.8" stroke-linecap="round"/>` : `<ellipse cx="50" cy="45" rx="2.6" ry="3.2" fill="${d}"/>`}</g></svg>`;
+};
 export const C = { ink: INK, light: '#ffe2c0', dark: '#ef7f5f', teal: '#0d5f69', deep: '#083f48', sun: '#ffd02e', ivory: '#fffaf0' };

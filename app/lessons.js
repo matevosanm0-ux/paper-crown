@@ -4,12 +4,31 @@
 // tap     — найти все клетки targets
 // quiz    — выбрать ответ
 // move    — сделать ход в позиции fen: goal 'mate' | 'check' | 'any' | список ходов; line — ответы соперника
+//           first — ход соперника, который доска показывает сама перед твоим
+//           в quiz и move: hero — где стоит Пип в короне, shade — клетка с тенью пешки
 const say = (who, mood, en, ru, x = {}) => ({ k: 'say', who, mood, text: [en, ru], ...x });
 const collect = (pos, hero, stars, max, en, ru, x = {}) => ({ k: 'collect', pos, hero, stars, max, text: [en, ru], ...x });
 const tap = (pos, targets, en, ru, x = {}) => ({ k: 'tap', pos, targets, text: [en, ru], ...x });
 const quiz = (fen, opts, en, ru, x = {}) => ({ k: 'quiz', fen, opts, text: [en, ru], ...x });
 const move = (fen, goal, en, ru, x = {}) => ({ k: 'move', fen, goal, text: [en, ru], ...x });
 const A = (ok, en, ru) => ({ ok, text: [en, ru] });
+
+// задачи из роликов: одна и та же позиция стоит и в уроке, и на экране «Видео»
+const CHOICE = { id: 'pip', icon: 'boss', name: ["Pip's move", 'Ход Пипа'], title: ["Pip's choice", 'Выбор Пипа'],
+  end: { h: ['Pip won his own way', 'Пип победил по-своему'], p: ['He gave up the crown and saved everyone. Want to learn to see moves like this?', 'Он отказался от короны и спас всех. Хочешь научиться видеть такие ходы?'], to: 'choice',
+    share: ['This pawn is one step from becoming a queen. And that move loses the game! What would you do?', 'Пешка в одном шаге от ферзя. И этот ход проигрывает партию! А как сыграешь ты?'] },
+  steps: [
+    { k: 'move', pip: 1, hero: 'f7', fen: '8/3p1P1R/2p1k3/3nP3/3PK3/1r6/8/8 w - - 1 43', goal: ['f8=N#'],
+      text: ['One step to the crown. But Black is about to give mate with the rook on e3. Move Pip and choose who he becomes.', 'До короны один шаг. Но чёрные вот-вот поставят мат ладьёй на e3. Сделай ход Пипом и выбери, кем он станет.'],
+      ok: ['Checkmate! Pip never got the crown. He got the win. This position is from a real game.', 'Мат! Короны Пип не получил. Зато он выиграл партию. Эта позиция — из настоящей игры.'],
+      wrong: { '*': ['The rook slides to e3. Checkmate, White loses. Rewind and choose again.', 'Ладья приходит на e3. Мат, белые проиграли. Отмотай назад и выбери ещё раз.'] }, punish: 'Re3#' },
+  ] };
+const SHADOW = {
+  end: { h: ['The shadow is caught', 'Тень поймана'], p: ['That was en passant. Many beginners are sure this move is illegal. Want to learn more moves like this?', 'Это было взятие на проходе. Многие новички уверены, что так ходить нельзя. Хочешь узнать ещё такие ходы?'], to: 'shadow',
+    share: ['This move looks illegal. But it is checkmate! Can you find it?', 'Кажется, что так ходить нельзя. Но это мат! Найдёшь этот ход?'] },
+  step: move('8/1R4p1/5k1p/5B1P/1p3KPB/5P2/brn5/8 b - - 2 48', ['hxg6#'], 'A real game. The black pawn jumped, blocked the bishop and gave you check. What do you play?', 'Настоящая партия. Чёрная пешка прыгнула, закрылась от слона и объявила тебе шах. Что сыграешь?', { first: 'g5+', hero: 'h5',
+    ok: ['Checkmate, and it is legal! The move is called en passant, French for "in passing".', 'Мат, и всё по правилам! Такой ход называется взятием на проходе, по-французски en passant.'],
+    wrong: { '*': ['The shadow is gone, and the mate went with it. Rewind and look at Pip.', 'Тень исчезла, и мат вместе с ней. Отмотай назад и посмотри на Пипа.'] } }) };
 
 export const LEVELS = [
   { id: 1, name: ['Meet your army', 'Твоя армия'], lessons: [
@@ -104,13 +123,21 @@ export const LEVELS = [
       move('r3k2r/pppq1ppp/2npbn2/4p3/4P3/2NPBN2/PPPQ1PPP/R3K2R w KQkq - 0 1', ['O-O-O'], 'Now to the other side, toward the far rook.', 'Теперь в другую сторону, к дальней ладье.'),
       quiz('r3k2r/pppp1ppp/8/8/1b6/8/PPP2PPP/R3K2R w KQkq - 0 1', [A(0, 'Yes', 'Да'), A(1, 'No', 'Нет')], 'The king is in check. Can he castle now?', 'Королю шах. Можно ли сейчас рокироваться?', { ok: ['Right. You cannot castle out of check. First deal with the attack.', 'Верно. Из-под шаха рокироваться нельзя. Сначала отбей нападение.'] }),
     ] },
-    { id: 'pip', icon: 'boss', name: ["Pip's move", 'Ход Пипа'], title: ["Pip's choice", 'Выбор Пипа'], steps: [
-      { k: 'move', pip: 1, fen: '8/3p1P1R/2p1k3/3nP3/3PK3/1r6/8/8 w - - 1 43', goal: ['f8=N#'],
-        text: ['One step to the crown. But Black is about to give mate with the rook on e3. Move Pip and choose who he becomes.', 'До короны один шаг. Но чёрные вот-вот поставят мат ладьёй на e3. Сделай ход Пипом и выбери, кем он станет.'],
-        ok: ['Checkmate! Pip never got the crown. He got the win. This position is from a real game.', 'Мат! Короны Пип не получил. Зато он выиграл партию. Эта позиция — из настоящей игры.'],
-        wrong: { '*': ['The rook slides to e3. Checkmate, White loses. Rewind and choose again.', 'Ладья приходит на e3. Мат, белые проиграли. Отмотай назад и выбери ещё раз.'] }, punish: 'Re3#' },
+    { id: 'passant', icon: 'gh', name: ['The shadow', 'Тень'], title: ['The shadow', 'Тень пешки'], end: SHADOW.end, steps: [
+      say('gh', 'joy', "I'm a shadow. When a pawn jumps two squares, I stay on the one it skipped. But only for one move.", 'Я тень. Когда пешка прыгает через клетку, я остаюсь на той, которую она пропустила. Но всего на один ход.'),
+      move('4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1', ['exd6'], 'The black pawn jumped right past me. Put me on its shadow.', 'Чёрная пешка пролетела мимо меня. Поставь меня на её тень.', { first: 'd5', hero: 'e5', ok: ['The shadow is caught, and the real pawn is gone too.', 'Тень поймана, и вместе с ней исчезла настоящая пешка.'],
+        wrong: { '*': ['Too late, the shadow is gone. It lives for one move only. Rewind and catch it.', 'Поздно, тень исчезла. Она живёт всего один ход. Отмотай назад и поймай её.'] } }),
+      quiz('4k3/8/8/3p4/8/Q7/8/4K3 w - - 0 1', [A(0, 'Yes', 'Да'), A(1, 'No', 'Нет')], 'What if the queen steps onto the shadow? Will the pawn disappear?', 'А если на тень встанет ферзь? Исчезнет ли пешка?', { shade: 'd6', ok: ['Right. For the queen it is just an empty square. Only a pawn can catch a shadow.', 'Верно. Для ферзя это просто пустая клетка. Тень ловит только пешка.'] }),
+      quiz('8/4k3/8/3pP3/8/8/4K3/8 w - - 0 1', [A(0, 'Yes', 'Да'), A(1, 'No', 'Нет')], 'The pawn jumped, but White moved the king first. Can I still catch it?', 'Пешка прыгнула, но белые сначала пошли королём. Могу я ещё поймать её?', { hero: 'e5', ok: ['Right, the shadow is gone already. It is now or never.', 'Верно, тень уже исчезла. Здесь только сразу или никогда.'] }),
+      SHADOW.step,
     ] },
+    CHOICE,
   ] },
+];
+// новые сверху; end.to — короткий адрес задачи в ссылке ?startapp=
+export const CLIPS = [
+  { id: 'shadow', icon: 'gh', n: 2, title: ['The shadow', 'Тень пешки'], about: ['This move looks illegal. But it is checkmate.', 'Кажется, что так ходить нельзя. Но это мат.'], steps: [SHADOW.step], end: SHADOW.end },
+  { ...CHOICE, n: 1, about: ['One step to the crown. But a queen loses the game.', 'До короны один шаг. Но ферзь проигрывает партию.'] },
 ];
 export const SOON = [
   { id: 3, name: ['Forks and pins', 'Вилки и связки'], row: 'nbqr' },

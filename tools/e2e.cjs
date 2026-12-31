@@ -7,13 +7,13 @@ exports.open=async(o={})=>{const b=await chromium.launch(),c=await b.newContext(
 const sq=(p,s)=>p.click(`.sqs [data-s=${s}]`);
 // пройти урок правильными ответами
 exports.solve=async(p,id,shot)=>{const n=await p.evaluate(async i=>(await import('/app/lessons.js')).LEVELS.flatMap(l=>l.lessons).find(l=>l.id===i).steps.length,id);
- for(let i=0;i<n;i++){const s=await p.evaluate(async([d,i])=>{const L=(await import('/app/lessons.js')).LEVELS.flatMap(l=>l.lessons).find(l=>l.id===d).steps[i];const {Chess}=await import('/app/chess.js');if(L.k==='move'){const c=new Chess(L.fen),f=c.moves({verbose:true}).find(m=>L.goal==='mate'?m.san.endsWith('#'):L.goal==='check'?/[+#]/.test(m.san):L.goal==='any'||L.goal.includes(m.san));L.sol=[f.from,f.to,f.promotion];if(L.line){c.move(f.san);c.move(L.line[0]);const g=c.moves({verbose:true}).find(m=>L.line[1].includes(m.san));L.sol2=[g.from,g.to]}}return L},[id,i]);
+ for(let i=0;i<n;i++){const s=await p.evaluate(async([d,i])=>{const L=(await import('/app/lessons.js')).LEVELS.flatMap(l=>l.lessons).find(l=>l.id===d).steps[i];const {Chess}=await import('/app/chess.js');if(L.k==='move'){const c=new Chess(L.fen);if(L.first)c.move(L.first);const f=c.moves({verbose:true}).find(m=>L.goal==='mate'?m.san.endsWith('#'):L.goal==='check'?/[+#]/.test(m.san):L.goal==='any'||L.goal.includes(m.san));L.sol=[f.from,f.to,f.promotion];if(L.line){c.move(f.san);c.move(L.line[0]);const g=c.moves({verbose:true}).find(m=>L.line[1].includes(m.san));L.sol2=[g.from,g.to]}}return L},[id,i]);
   await p.waitForTimeout(60); if(shot)await shot(`${id}-${i}`);
   if(s.k==='say'){await p.click('[data-a=next]');continue}
   if(s.k==='collect'){for(let k=0;k<s.max;k++){await p.click('[data-a=hint]');await p.click('.sqs .hint');await p.waitForTimeout(300)}}
   if(s.k==='tap')for(const t of s.targets)await sq(p,t);
   if(s.k==='quiz')await p.click(`[data-a=pick][data-v="${s.opts.findIndex(o=>o.ok)}"]`);
-  if(s.k==='move'){await sq(p,s.sol[0]);await sq(p,s.sol[1]);if(s.sol[2]){await p.click(`[data-p=${s.sol[2]}]`)}if(s.sol2){await p.waitForTimeout(1250);await sq(p,s.sol2[0]);await sq(p,s.sol2[1])}}
+  if(s.k==='move'){if(s.first)await p.waitForSelector('.shade');await sq(p,s.sol[0]);await sq(p,s.sol[1]);if(s.sol[2]){await p.click(`[data-p=${s.sol[2]}]`)}if(s.sol2){await p.waitForTimeout(1250);await sq(p,s.sol2[0]);await sq(p,s.sol2[1])}}
   await p.waitForSelector('.fb .big',{timeout:5000});if(shot&&i===1)await shot(`${id}-${i}-ok`);await p.waitForTimeout(40);await p.click('.fb .big')}
  await p.waitForSelector('.stars',{timeout:4000});return (await p.$$('.stars span:not(.off)')).length};
 if(require.main===module)(async()=>{const ids=process.argv.slice(2);await Promise.all(ids.map(async id=>{const {b,p,shot}=await exports.open({state:{lang:id<'k'?'en':'ru'}});try{await p.click(`.map [data-v=${id}]`);console.log('✓',id,'звёзд',await exports.solve(p,id,shot),p.errs.length?p.errs:'')}catch(e){console.log('✗',id,e.message.split('\n').slice(0,3).join(' '),p.errs);await shot('FAIL-'+id)}await b.close()}))})();
