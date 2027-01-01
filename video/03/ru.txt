@@ -1,0 +1,23 @@
+Take me!|Съешь меня!
+No!|Нет!
+Take me!|Ну съешь!
+No way!|Ни за что!
+Why won't this king take a free rook?|Почему король не берёт бесплатную ладью?
+It's a trap!|Это ловушка!
+You're White.|Ты играешь белыми.
+And you're losing badly.|И проигрываешь вчистую.
+Your king can't move.|Твоему королю некуда идти.
+Your bishop can't leave him.|Слону нельзя его бросить.
+And Pip is stuck.|А Пип упёрся.
+Only your rook is free.|Ходить может только ладья.
+So if the king takes it...|И если король её съест...
+Fine!|Ладно!
+you have no moves left.|...у тебя не останется ходов.
+No moves,|Ходов нет,
+and no check?|и шаха нет?
+That's stalemate.|Это пат.
+A draw!|Ничья!
+You were losing...|Ты проигрывал...
+and you just saved the game!|и только что спас партию!
+So the king has to run.|Вот король и убегает.
+And your rook never stops.|А твоя ладья не отстанет никогда.

@@ -84,6 +84,14 @@ export function arrow(a, b, k, c = '#ff5d6c', w = 17) {
 const mark = (d, c) => (x, y, s, k = 1, rot = 0) => k <= 0 ? '' : `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s * k})"><path d="${d}" fill="none" stroke="${C.ink}" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 export const cross = mark('M-42 -42 L42 42 M42 -42 L-42 42', '#ff5d6c'), tick = mark('M-46 4 L-12 38 L50 -34', '#4fd69c');
 export const badge = (x, y, r, s, k = 1, c = '#16b39a') => k <= 0 ? '' : `<g transform="translate(${x} ${y}) scale(${k})"><circle r="${r}" fill="${c}" stroke="#fff" stroke-width="${r * .15}"/><text y="${r * .43}" font-size="${r * 1.3}" font-weight="900" fill="#fff" text-anchor="middle" letter-spacing="${r * .04}">${s}</text></g>`;
+// реплика в облачке: x,y — кончик хвостика над головой, dx — сдвиг облачка вбок
+export function bubble(x, y, s, k, o = {}) {
+  if (k <= 0) return ''; const { size = 33, dx = 0, rot = 0, fill = '#fffaf0', col = C.ink } = o, w = s.length * size * .68 + 30, h = size * 1.5, cy = -26 - h / 2;
+  const box = `M${dx - w / 2 + 16} ${cy - h / 2} H${dx + w / 2 - 16} Q${dx + w / 2} ${cy - h / 2} ${dx + w / 2} ${cy - h / 2 + 16} V${cy + h / 2 - 16} Q${dx + w / 2} ${cy + h / 2} ${dx + w / 2 - 16} ${cy + h / 2} H13 L0 0 L-11 ${cy + h / 2} H${dx - w / 2 + 16} Q${dx - w / 2} ${cy + h / 2} ${dx - w / 2} ${cy + h / 2 - 16} V${cy - h / 2 + 16} Q${dx - w / 2} ${cy - h / 2} ${dx - w / 2 + 16} ${cy - h / 2}Z`;
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><path d="${box}" fill="${fill}" stroke="${C.ink}" stroke-width="5.5" stroke-linejoin="round"/><text x="${dx}" y="${cy + size * .36}" font-size="${size}" font-weight="900" fill="${col}" text-anchor="middle">${s}</text></g>`;
+}
+// капли пота летят от головы
+export const sweat = (x, y, t, n = 3, r = 46) => [...Array(n)].map((_, i) => { const k = (t * 1.9 + i / n) % 1, d = i % 2 ? 1 : -1; return `<path transform="translate(${x + d * (r * .62 + r * .55 * k)} ${y - 16 * S(k * PI) + 26 * k * k - (i % 3) * 7}) rotate(${d * (62 - 30 * k)}) scale(${.95 * (1 - k * k)})" d="M0 -11 C6 -3 8 2 0 8 C-8 2 -6 -3 0 -11Z" fill="#9fe3ff" stroke="${C.ink}" stroke-width="3"/>`; }).join('');
 export const dizzy = (x, y, t, r = 34, n = 4) => [...Array(n)].map((_, i) => { const a = t * 6 + i / n * 2 * PI; return `<path transform="translate(${x + Math.cos(a) * r} ${y + S(a) * r * .36}) scale(${.55 + .14 * S(a)})" d="M0 -13L3.5 -4.5L13 -4L5.5 2L8 11L0 6L-8 11L-5.5 2L-13 -4L-3.5 -4.5Z" fill="${C.sun}" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>`; }).join('');
 
 /* ---------- зал с полом ---------- */

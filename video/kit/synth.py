@@ -10,8 +10,9 @@ T = lambda d: np.arange(int(d * SR)) / SR
 
 def start(dur):
     n = int(dur * SR); BUS.update(n=n, dur=dur, mus=np.zeros((n + SR * 3, 2)), sfx=np.zeros((n + SR * 3, 2))); return BUS['mus'], BUS['sfx']
+def within(a=0, i=0, r=1): BUS['map'] = a, i, r  # дальше время идёт внутри сцены: в ролике она начинается на секунде a, её своё время считается с i и бежит в r раз быстрее
 def put(bus, t, x, g=1, pan=0):
-    i = int(t * SR)
+    a, i, r = BUS.get('map', (0, 0, 1)); i = int((a + (t - i) / r) * SR)
     if i < 0: x = x[-i:]; i = 0
     x = x[:max(0, len(bus) - i)]; bus[i:i + len(x), 0] += x * g * np.sqrt((1 - pan) / 2) * 1.2; bus[i:i + len(x), 1] += x * g * np.sqrt((1 + pan) / 2) * 1.2
 def ease(x, a=.003, r=.02):
