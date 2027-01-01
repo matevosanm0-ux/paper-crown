@@ -1,7 +1,7 @@
 // Ролик 3 «Съешь меня». Ладья просит, чтобы её взяли, а король убегает: если взять, белым станет нечем ходить, и это пат.
 // Позиция из партии на Lichess (задача O9fK6). Погоня в конце приходит в первый кадр и правда не кончается, это проверено перебором.
 // Правило этого ролика: одна мысль за раз. Камера бывает только в трёх местах: погоня, вся доска, угол белых.
-import { C, S, PI, cl, lerp, seg, io, back, puff, tick, at, on, hop, keys, ramp, win, see, stage, lock, reach, glow, bubble, sweat, txt, voice, player } from '../kit/kit.js';
+import { TT, C, S, PI, cl, lerp, seg, io, back, puff, tick, at, on, hop, keys, ramp, win, see, stage, lock, reach, glow, bubble, sweat, txt, voice, player } from '../kit/kit.js';
 const DUR = voice.dur, T = {}, E = {}; for (const k in voice.T) [T[k], E[k]] = voice.T[k];
 const talk = (w, t) => !!voice.mouth[w]?.includes(Math.floor(t * 30)), say = (t, a, b) => t < a ? 0 : t < b - .12 ? back(seg(t, a, a + .16)) : 1 - seg(t, b - .12, b);
 const bump = (t, a, d) => S(seg(t, a, a + d) * PI), RED = '#ff9f9f', YOURS = '#ffe9ae', THEIRS = '#a9a2ee', NIGHT = { fill: '#4b4788', col: '#fff' };
@@ -11,7 +11,7 @@ const CHASE = (z = 2.5) => [160, 877 - 420 / z, z, 0, 900], FIT = (left, z) => [
 const CAM = [[0, ...CHASE()], [T.trap - .2, ...CHASE(2.54)], [T.trap + .7, ...CHASE(2.66)], [T.losing - .7, ...CHASE(2.68)], [T.losing + .2, ...ALL()], [T.king - .75, ...ALL(.91)], [T.king + .1, ...CORNER()], [T.only - .7, ...CORNER(1.22)], [T.only + .15, ...CHASE()], [E.if + .5, ...CHASE(2.54)], [E.if + 1.3, ...CORNER()], [T.runs - .55, ...CORNER(1.22)], [T.runs + .3, ...CHASE(2.5)], [DUR, ...CHASE(2.5)]];
 
 /* погоня: ладья приземляется, король отходит */
-const J = .44, b = DUR / 56, NEXT = [[51 * b, 'b3', 'b2'], [53.5 * b, 'b2', 'b3'], [DUR, 'b3', 'b4']]; // последние три прыжка ладьи (момент приземления); b — доля музыки
+const J = .44, b = DUR / 59, NEXT = [[54 * b, 'b3', 'b2'], [56.5 * b, 'b2', 'b3'], [DUR, 'b3', 'b4']]; // последние три прыжка ладьи (момент приземления); b — доля музыки
 const ROOK = [[0, 'b3', 'b4'], [5 * b, 'b4', 'b3'], ...NEXT], KING = [[T.no + .36, 'a4', 'a3'], [3.62, 'a3', 'a2'], [NEXT[0][0] + .55, 'a2', 'a3'], [NEXT[1][0] + .5, 'a3', 'a4']];
 const IFR = [T.if + .5, 'b3', 'b2'], IFK = [E.if - .36, 'a2', 'b2'], WHATIF = t => t >= T.if - .1 && t < T.runs - .4;
 const rookAt = t => { const m = ROOK.filter(x => t >= x[0] - J - .14).at(-1) || ROOK[0]; return hop(t, m[1], m[2], m[0] - J, m[0], 74); };
@@ -60,10 +60,10 @@ function draw(t) {
   const eq = (s, a, y, fill, size = 118) => txt(s, 477, y, size, { k: lerp(.8, 1, back(seg(t, a, a + .22))), op: seg(t, a, a + .12) * (1 - seg(t, T.draw - .25, T.draw - .05)), fill });
   const sums = t > T.nocheck - .1 && t < T.draw ? eq('NO MOVES', T.nocheck, 330) + eq('+ NO CHECK', T.nocheck + 1.1, 470) + eq('= STALEMATE', T.stale, 610, C.sun, 108) : '';
   const d0 = T.draw + .2, dr = win(t, d0, T.runs - .35, .2), big = dr > 0 ? txt('DRAW!', 477, 490, 230, { fill: C.sun, k: lerp(.7, 1, back(seg(t, d0, d0 + .28))), op: dr }) : '';
-  const cta = win(t, T.runs + .3, KING.at(-1)[0] + .1, .2), turn = cta > 0 ? `<g opacity="${cta}">${txt('YOUR TURN!', 540, 290, 130, { fill: C.sun })}<text x="540" y="383" font-size="54" font-weight="700" fill="#fffaf0" stroke="${C.ink}" stroke-width="12" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">Play it free. See our profile</text></g>` : '';
+  const cta = win(t, T.runs + .3, KING.at(-1)[0] + .1, .2), turn = cta > 0 ? `<g opacity="${cta}">${TT ? txt('WOULD YOU', 477, 290, 104) + txt('TAKE IT?', 477, 405, 128, { fill: C.sun }) : txt('YOUR TURN!', 540, 290, 130, { fill: C.sun }) + `<text x="540" y="383" font-size="54" font-weight="700" fill="#fffaf0" stroke="${C.ink}" stroke-width="12" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">Play it free. See our profile</text>`}</g>` : '';
   return stage(t, cam, { dim, units, tiles, under, over }) + (if_ ? `<rect width="1080" height="1920" fill="#4a2fa8" opacity="${.12 * win(t, T.if - .1, T.runs - .4, .35)}"/>` : '') + sums + big + turn;
 }
 player({
-  dur: DUR, draw,
+  dur: DUR, draw, tt: [T.runs + .3, KING.at(-1)[0] + .1],
   cap: "~Take me!|~No!|Why is this king/running from a free rook?|It's a trap.|You're White,/and you're losing.|Your king/can't move.|Your bishop/can't move.|Your pawn/can't move.|Only your rook can.|So if the black king/takes it...|you have no moves left.|~No moves,/and no check?|~That's stalemate.|~The game is a draw.|And you're saved!|That's why/he keeps running...|and your rook/keeps asking.",
 });

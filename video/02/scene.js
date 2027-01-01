@@ -1,7 +1,7 @@
 // Ролик 2 «Тень». Пешка прыгает через клетку и оставляет на ней тень. Тень живёт один ход, и поймать её может только пешка.
 // Позиция из партии на Lichess (задача jObe5): у чёрных был один законный ход, g7-g5, и он проиграл сразу.
 // Правило этого ролика: одна мысль за раз. Название хода нарочно не сказано: его спрашиваем у зрителя.
-import { W, C, S, PI, cl, lerp, seg, io, inn, back, ghost, puff, at, on, hop, keys, ramp, win, see, stage, reach, glow, bubble, txt, voice, player } from '../kit/kit.js';
+import { TT, W, C, S, PI, cl, lerp, seg, io, inn, back, ghost, puff, at, on, hop, keys, ramp, win, see, stage, reach, glow, bubble, txt, voice, player } from '../kit/kit.js';
 const DUR = voice.dur, T = {}, E = {}; for (const k in voice.T) [T[k], E[k]] = voice.T[k];
 const word = (id, w) => voice.words.find(x => x[1] >= T[id] - .05 && x[0].toLowerCase().startsWith(w))[1], bump = (t, a, d) => S(seg(t, a, a + d) * PI);
 // язык цвета: светлая клетка — твоя фигура, фиолетовая — чужая, розовая — под ударом, сиреневая — тень
@@ -63,10 +63,10 @@ function draw(t) {
     + bubble(F6[0], F6[1] - 66, '?', back(seg(t, A.gone + .35, A.gone + .55)) * (1 - seg(t, A.fall - .75, A.fall - .62)), { size: 46, fill: '#4b4788', col: '#fff' }) + dust(G5, t, A.gone) + dust(G5, t, A.poof) + puff(G6[0], G6[1] + 20, seg(t, land - .04, land + .5), 62, 9, '#cfc8ff');
   const m = win(t, A.fall2 + .05, A.reset), big = m > 0 ? txt('CHECKMATE!', 477, 430, 122, { fill: C.sun, k: lerp(.75, 1, back(seg(t, A.fall2 + .05, A.fall2 + .33))), op: m }) : '';
   const qo = seg(t, T.name - .1, T.name + .02) * (1 - seg(t, DUR - .22, DUR - .08)), qk = lerp(.8, 1, back(seg(t, T.name - .1, T.name + .18)));
-  const ask = qo > 0 ? `<g opacity="${qo}">${txt('CAN YOU NAME', 477, 290, 104, { fill: '#fffaf0', k: qk })}${txt('THIS MOVE?', 477, 405, 128, { fill: C.sun, k: qk })}<text x="477" y="487" font-size="52" font-weight="700" fill="#fffaf0" stroke="${C.ink}" stroke-width="12" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">Play it free. See our profile</text></g>` : '';
+  const ask = qo > 0 ? `<g opacity="${qo}">${txt('CAN YOU NAME', 477, 290, 104, { fill: '#fffaf0', k: qk })}${txt('THIS MOVE?', 477, 405, 128, { fill: C.sun, k: qk })}${TT ? '' : `<text x="477" y="487" font-size="52" font-weight="700" fill="#fffaf0" stroke="${C.ink}" stroke-width="12" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">Play it free. See our profile</text>`}</g>` : '';
   return stage(t, keys(t, CAM), { dim: ramp(t, NIGHT_), fade: .74, units, tiles, under: under + timer + spirit, over }) + big + ask;
 }
 player({
-  dur: DUR, draw,
+  dur: DUR, draw, tt: [T.name - .1, DUR],
   cap: "This move/looks illegal.|But it's checkmate.|One move earlier,/the black king is in check.|So this pawn/jumps two squares,|and blocks/the bishop.|But chess has/a strange old rule.|When a pawn/jumps two squares,|it leaves a shadow/on the square it skipped.|For just one move,|another pawn/can catch it.|So Pip steps/on the shadow...|and the real pawn/is gone!|Now the bishop/sees the king.|~Checkmate.|~Can you name this move?",
 });

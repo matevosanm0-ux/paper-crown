@@ -7,6 +7,8 @@ export const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b
 export const seg = (t, a, b) => cl((t - a) / (b - a)), io = k => k * k * (3 - 2 * k), out = k => 1 - (1 - k) ** 3, inn = k => k ** 3;
 export const back = k => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
 export const hash = n => { const x = S(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+// версия для TikTok открывается с ?tt: в ней нет приглашения поиграть, потому что реклама своего продукта там требует метку, а ссылок в профиле нет
+export const TT = new URLSearchParams(location.search).has('tt');
 const blinkAt = (t, p) => ((t + p * 1.37) % 3.1) < .13;
 
 /* ---------- персонажи ---------- */
@@ -94,9 +96,10 @@ export const glow = (x, y, r, op, c = 'gS') => op <= 0 ? '' : `<circle cx="${x}"
 
 /* ---------- субтитры и показ ---------- */
 // cap — фразы через |, перенос строки через /, а ~ в начале значит «не показывать: эти слова уже есть на экране»
+// tt — с какой по какую секунду версия для TikTok отличается, остальные кадры у версий общие
 // справа на высоте от 760 до 1850 стоят кнопки приложения, снизу с 1560 — название: всё важное держим левее 930 и выше 1560
 export const voice = await (await fetch('voice.json')).json();
-export function player({ dur, draw, cap, capX = 500, capW = 850, capY = 1500, size = 74 }) {
+export function player({ dur, draw, cap, tt, capX = 500, capW = 850, capY = 1500, size = 74 }) {
   const CAP = cap.split('|').map(p => ({ off: p[0] === '~', rows: p.replace('~', '').split('/').map(r => r.trim().split(' ')) })), words = voice.words, LH = 88; let n = 0, ctx;
   for (const c of CAP) { c.a = words[n][1]; c.w = c.rows.map(r => r.map(() => words[n++])); c.z = words[n - 1][2]; }
   if (n !== words.length) throw Error(`слов в субтитрах ${n}, в озвучке ${words.length}`);
@@ -106,7 +109,7 @@ export function player({ dur, draw, cap, capX = 500, capW = 850, capY = 1500, si
     c.fs ??= (() => { ctx ??= document.createElement('canvas').getContext('2d'); ctx.font = `900 ${size}px "Rubik Variable"`; return Math.min(size, size * capW / Math.max(...c.rows.map(r => ctx.measureText(r.join(' ')).width + 7 * r.length))); })();
     return `<g opacity="${op}">` + c.rows.map((r, j) => `<text x="${capX}" y="${capY - (c.rows.length - 1 - j) * LH}" font-size="${c.fs}" word-spacing="5" font-weight="900" text-anchor="middle" stroke="${C.ink}" stroke-width="16" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">` + r.map((x, i) => `<tspan fill="${c.w[j][i] === now ? C.sun : '#fffaf0'}">${x}${i < r.length - 1 ? ' ' : ''}</tspan>`).join('') + '</text>').join('') + '</g>';
   }).join('');
-  window.DUR = dur;
+  window.DUR = dur; window.TTW = tt;
   window.render = t => { document.getElementById('v').innerHTML = defs + table() + draw(t) + `<rect width="${W}" height="${H}" fill="url(#gV)"/><rect y="1300" width="${W}" height="620" fill="url(#gC)"/>` + caption(t); };
   window.ready = (async () => { await document.fonts.load('900 40px "Rubik Variable"'); await document.fonts.ready; return true; })();
 }
