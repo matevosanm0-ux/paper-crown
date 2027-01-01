@@ -1,15 +1,17 @@
-Why won't this king take a free rook?
+ROOK: Take me!
+KING: No!
 
-You're White. And you're losing badly.
+Why is this king running from a free rook?
+It's a trap.
 
-Your king can't move. Your bishop must guard him. Pip the pawn is stuck.
+You're White, and you're losing.
+Your king can't move.
+Your bishop can't move.
+Your pawn can't move.
+Only your rook can.
 
-Only your rook is free.
+So if the black king takes it... you have no moves left.
+No moves, and no check? That's stalemate. The game is a draw.
+And you're saved!
 
-So if the king takes it... you have no moves left.
-
-No moves, and no check? That's stalemate. A draw!
-
-You were losing... and you just saved the game!
-
-Every jump is check, so the king must run... and your rook never stops.
+That's why he keeps running... and your rook keeps asking.

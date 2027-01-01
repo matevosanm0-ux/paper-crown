@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # bash build.sh 02 : собирает выпуск из озвучки <выпуск>/vo.wav в <выпуск>/out/.
 # Нужны ffmpeg, python3 с numpy, node с Playwright и сервер из корня репозитория: npx http-server . -p 8123 -c-1
-# Озвучка: tighten.py режет vo_raw.wav и делает vo.wav. words.json: время слов из kit/words.py, начала слов после пауз поправлены.
+# Озвучка: kit/voice.py собирает vo.wav и voice.json (время фраз и слов, движения ртов) из дублей по разметке <выпуск>/lines.json.
 set -euo pipefail
 cd "$(dirname "$0")"; EP=${1:?укажи выпуск, например: bash build.sh 02}
 T=$(mktemp -d); mkdir -p "$T/frames" "$T/ru" "$EP/out"
 python3 kit/ru.py "$EP" "$T/ru"
-P=(); (cd "$EP" && python3 sound.py) & P+=($!); node kit/ru.cjs "$EP" "$T/ru" & P+=($!)
+P=(); (cd "$EP" && OPENBLAS_NUM_THREADS=1 python3 sound.py) & P+=($!); node kit/ru.cjs "$EP" "$T/ru" & P+=($!)
 for k in 0 1 2; do node kit/render.cjs "$EP" $k 3 "$T/frames" & P+=($!); done
 for p in "${P[@]}"; do wait "$p"; done
 [ "$(ls "$T/frames" | wc -l)" = "$(cat "$T/n")" ] || { echo "отрисованы не все кадры"; exit 1; }

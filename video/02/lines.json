@@ -1,0 +1,17 @@
+{"dur": 38.2, "lines": [
+{"id": "illegal", "who": "narrator", "text": "This move looks illegal.", "file": "n_raw.wav", "cut": [0.3, 1.87], "at": 0.15, "tempo": 1},
+{"id": "mate", "who": "narrator", "text": "But it's checkmate.", "file": "n_raw.wav", "cut": [2.17, 3.49], "at": 2.45, "tempo": 1},
+{"id": "earlier", "who": "narrator", "text": "One move earlier, the black king is in check.", "file": "n_raw.wav", "cut": [3.79, 6.03], "at": 5.0, "tempo": 0.95},
+{"id": "jumps", "who": "narrator", "text": "So this pawn jumps two squares,", "file": "n_raw.wav", "cut": [6.33, 7.99], "at": 8.3, "tempo": 0.93},
+{"id": "blocks", "who": "narrator", "text": "and blocks the bishop.", "file": "n_raw.wav", "cut": [8.29, 9.275], "at": 10.6, "tempo": 0.95},
+{"id": "rule", "who": "narrator", "text": "But chess has a strange old rule.", "file": "n_raw.wav", "cut": [9.575, 11.435], "at": 12.4, "tempo": 0.95},
+{"id": "when", "who": "narrator", "text": "When a pawn jumps two squares,", "file": "n_raw.wav", "cut": [11.735, 13.275], "at": 15.5, "tempo": 0.88},
+{"id": "shadow", "who": "narrator", "text": "it leaves a shadow on the square it skipped.", "file": "n_raw.wav", "cut": [13.575, 15.855], "at": 18.2, "tempo": 0.96},
+{"id": "onemove", "who": "narrator", "text": "For just one move,", "file": "n_raw.wav", "cut": [16.155, 17.135], "at": 21.8, "tempo": 0.93},
+{"id": "catch", "who": "narrator", "text": "another pawn can catch it.", "file": "n_raw.wav", "cut": [17.435, 18.725], "at": 23.3, "tempo": 0.92},
+{"id": "steps", "who": "narrator", "text": "So Pip steps on the shadow...", "file": "n_raw.wav", "cut": [19.025, 20.405], "at": 25.9, "tempo": 0.93},
+{"id": "gone", "who": "narrator", "text": "and the real pawn is gone!", "file": "n_raw.wav", "cut": [20.705, 21.975], "at": 28.3, "tempo": 0.93},
+{"id": "sees", "who": "narrator", "text": "Now the bishop sees the king.", "file": "n_raw.wav", "cut": [22.275, 23.435], "at": 30.9, "tempo": 0.9},
+{"id": "checkmate", "who": "narrator", "text": "Checkmate.", "file": "n_raw.wav", "cut": [23.735, 24.335], "at": 33.0, "tempo": 1},
+{"id": "name", "who": "narrator", "text": "Can you name this move?", "file": "n_raw.wav", "cut": [24.635, 25.635], "at": 35.9, "tempo": 0.95}
+]}

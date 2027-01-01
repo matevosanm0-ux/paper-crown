@@ -1,22 +1,15 @@
-This move looks illegal.|Кажется, что так ходить нельзя.
+This move looks illegal.|Этот ход выглядит незаконным.
 But it's checkmate.|Но это мат.
-One move earlier...|На ход раньше...
-Check!|Шах!
-The black king can't run.|Чёрному королю некуда бежать.
-So this pawn jumps two squares.|Тогда эта пешка прыгает через клетку.
-He blocks the bishop.|Она закрывает короля от слона.
-And now YOUR king is in check!|И теперь шах уже ТВОЕМУ королю!
-Brilliant.|Гениально.
-Except... he jumped right past Pip.|Вот только... она пролетела мимо Пипа.
-When a pawn jumps two squares,|Когда пешка прыгает на две клетки,
+One move earlier, the black king is in check.|На ход раньше: чёрному королю шах.
+So this pawn jumps two squares,|И эта пешка прыгает сразу на две клетки
+and blocks the bishop.|и закрывает его от слона.
+But chess has a strange old rule.|Но в шахматах есть странное старое правило.
+When a pawn jumps two squares,|Когда пешка прыгает сразу на две клетки,
 it leaves a shadow on the square it skipped.|на пропущенной клетке остаётся её тень.
-The queen can't catch it.|Ферзь её не поймает.
-The king can't catch it.|Король её не поймает.
-Only a pawn can.|Поймает только пешка.
-So Pip takes one step...|Пип делает один шаг...
-and the real pawn is gone!|и настоящая пешка исчезает!
-The bishop sees the king.|Слон видит короля.
+For just one move,|Всего один ход
+another pawn can catch it.|другая пешка может её поймать.
+So Pip steps on the shadow...|Пип наступает на тень...
+and the real pawn is gone!|...и настоящая пешка исчезает!
+Now the bishop sees the king.|Теперь слон видит короля.
 Checkmate.|Мат.
-But be quick.|Но не зевай:
-The shadow lasts only one move.|тень живёт всего один ход.
-So... can you name this move?|А ты знаешь, как называется этот ход?
+Can you name this move?|Как называется этот ход?

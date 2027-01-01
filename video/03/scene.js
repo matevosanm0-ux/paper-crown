@@ -1,148 +1,69 @@
-// Ролик 3 «Съешь меня». Ладья ставит шах вплотную к королю, а взять её нельзя: белым станет нечем ходить, и это пат.
-// Позиция из партии на Lichess (задача O9fK6): спасает только Rb4+, дальше король может лишь бегать. Ход короля и ход ладьи
-// в конце ролика ведут в его первый кадр: погоня и правда не кончается, это проверено перебором.
-import { C, S, PI, cl, lerp, seg, io, back, ch, trail, at, fit, keys, board, table, hop, on, unit, beam, puff, spokes, cross, dizzy, bubble, sweat, txt, stamp, rays, flash, red, shake, player } from '../kit/kit.js';
-const CUT = await (await fetch('cuts.json')).json(); // сцена, её начало в ролике, её собственное время в этот момент, скорость
-const DUR = 26, T0 = 23.5; // время внутри последней сцены: конец ролика и начало последнего круга погони (ладья встала на b2)
-const M = await (await fetch('mouth.json')).json(), talk = w => !!M[w][Math.floor(NOW * 30)]; let NOW = 0; // время ролика: рты открываются по озвучке
-const POS = { e7: 'bb', g6: 'pb', d5: 'pb', h5: 'pb', g4: 'pb', e2: 'rb', c1: 'rb', g1: 'bw', h1: 'kw' }; // без Пипа (h4), чёрного короля и белой ладьи
-const [H1, G1, H4, H5, E2, C1, B2] = ['h1', 'g1', 'h4', 'h5', 'e2', 'c1', 'b2'].map(at);
-const B = (t, cam, o = {}) => table() + board(t, cam, { pos: POS, ...o });
-const K = (x, z, line, rot = 0, cy = 900) => [x, fit(z, cy, line), z, rot, cy];
-const pip = (t, p, o) => unit(t, 'p', 'w', p, { crown: true, ...o });
-const king = (t, p, o = {}) => unit(t, 'k', 'b', p, { mood: 'shock', open: talk('king', t), ...o });
-const rook = (t, p, o = {}) => unit(t, 'r', 'w', p, { mood: 'beg', open: talk('rook', t), ...o });
-const walk = (t, L) => hop(t, ...(L.filter(x => t >= x[2] - .14).at(-1) || L[0])), flies = p => p.k > 0 && p.k < 1;
-const to = (a, b) => { const x = b.x - a.x, y = b.y - a.y, n = Math.hypot(x, y) || 1; return [x / n, y / n]; };
-const say = (t, a, b) => t < a ? 0 : t < b - .1 ? back(seg(t, a, a + .13)) : 1 - seg(t, b - .1, b); // облачко: появилось и лопнуло
-const HK = (a, b, t) => [a, b, t, t + .24, 44], HR = (a, b, t) => [a, b, t - .25, t, 76]; // ход короля (с момента t) и ладьи (приземлилась в момент t)
-const START = K(140, 3.3, 5, -2);
-const SHADE = `<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04262c" stop-opacity=".85"/><stop offset=".6" stop-color="#04262c" stop-opacity=".6"/><stop offset="1" stop-color="#04262c" stop-opacity="0"/></linearGradient><rect width="1080" height="470" fill="url(#sh)"/>`; // тень под шкалой
-const dust = (t, p, a) => puff(p[0] - 44, p[1] + 54, seg(t, a, a + .4), 30, 6) + puff(p[0] + 44, p[1] + 54, seg(t, a, a + .4), 30, 6);
-const hot = s => s ? { [s]: '#ff9f9f' } : {};
-// перетягивание: доля белых k и два короля по краям
-const tug = (k, op, y = 236) => op <= 0 ? '' : `<g opacity="${op}"><rect x="182" y="${y}" width="716" height="72" rx="36" fill="${C.ink}"/><clipPath id="tg"><rect x="193" y="${y + 11}" width="694" height="50" rx="25"/></clipPath><g clip-path="url(#tg)"><rect x="193" y="${y + 11}" width="694" height="50" fill="#5a559f"/><rect x="193" y="${y + 11}" width="${694 * k}" height="50" fill="${C.ivory}"/><rect x="${193 + 694 * k - 6}" y="${y + 11}" width="12" height="50" fill="${C.sun}"/></g>${ch('k', 'w', 122, y + 116, 200, { sh: 0, mood: k < .3 ? 'worry' : 'joy', look: [1, .2] })}${ch('k', 'b', 958, y + 116, 200, { sh: 0, mood: k < .3 ? 'smug' : 'shock', look: [-1, .2] })}</g>`;
+// Ролик 3 «Съешь меня». Ладья просит, чтобы её взяли, а король убегает: если взять, белым станет нечем ходить, и это пат.
+// Позиция из партии на Lichess (задача O9fK6). Погоня в конце приходит в первый кадр и правда не кончается, это проверено перебором.
+// Правило этого ролика: одна мысль за раз. Камера бывает только в трёх местах: погоня, вся доска, угол белых.
+import { C, S, PI, cl, lerp, seg, io, back, puff, tick, at, on, hop, keys, ramp, win, see, stage, lock, reach, glow, bubble, sweat, txt, voice, player } from '../kit/kit.js';
+const DUR = voice.dur, T = {}, E = {}; for (const k in voice.T) [T[k], E[k]] = voice.T[k];
+const talk = (w, t) => !!voice.mouth[w]?.includes(Math.floor(t * 30)), say = (t, a, b) => t < a ? 0 : t < b - .12 ? back(seg(t, a, a + .16)) : 1 - seg(t, b - .12, b);
+const bump = (t, a, d) => S(seg(t, a, a + d) * PI), RED = '#ff9f9f', YOURS = '#ffe9ae', THEIRS = '#a9a2ee', NIGHT = { fill: '#4b4788', col: '#fff' };
 
-function sHook(t) { // 0–4.8: ладья просится, король убегает
-  const RA = [HR('b3', 'b4', 0), HR('b4', 'b3', 1.25)], KA = [HK('a3', 'a4', -.45), HK('a4', 'a3', .8), HK('a3', 'a2', 2.05)];
-  const r = walk(t, RA), k = walk(t, KA), ask = t > 2.5, free = t >= 3.95;
-  const cam = { ...keys(t, [[0, ...START], [.72, ...K(140, 3.36, 5, -2)], [1.1, ...K(140, 3.3, 6, 1.5)], [1.98, ...K(140, 3.36, 6, 1.5)], [2.38, ...K(136, 3.2, 7, -1)], [4.8, ...K(136, 3.5, 7, -2.5)]]), s: t < .5 ? shake(t, 0, .25, 14) : shake(t, 1.25, .25, 14) };
-  const beg = ask ? Math.abs(S((t - 2.5) * 5.2)) * 9 : t > .1 && t < .7 ? Math.abs(S((t - .1) * 10.5)) * 10 : 0;
-  return B(t, cam, {
-    tint: hot(t < .8 ? 'a4' : t < 1.2 ? '' : t < 2.05 ? 'a3' : t > 2.29 ? 'a2' : ''), look: [125, k.y],
-    extra: [
-      ...[[0, 'b4'], [1.25, 'b3']].map(([a, s]) => [at(s)[1] - 3, dust(t, at(s), a)]),
-      ...(flies(k) ? [[0, trail([.04, .08, .12].map(d => walk(t - d, KA)), '#4b4788', .3)]] : []),
-      king(t, k, { mood: t > 1.06 && t < 1.2 ? 'worry' : ask && !free && S(t * 3) > .6 ? 'worry' : 'shock', look: flies(k) ? [.5, 1] : to(k, r), rot: talk('king', t) ? S(t * 38) * 5 : S(t * 50) * 1.3 }),
-      rook(t, { ...r, lift: r.lift || beg }, { mood: t > .78 && t < 1.0 || t > 2.0 && t < 2.5 ? 'sad' : flies(r) ? 'joy' : 'beg', look: ask && t > 4.2 ? [0, 0] : to(r, k), rot: ask ? -5 + S(t * 5.2) * 4 : flies(r) ? -6 : talk('rook', t) ? S(t * 24) * 4 : 0 })],
-    over: (t < .74 || t > 1.2 ? sweat(k.x, k.y - 22, t) : '') + bubble(r.x, r.y - 50 - r.lift - beg, 'TAKE ME!', say(t, -.08, .74) + say(t, 1.25, 1.95), { dx: -34, rot: -3 }) + bubble(k.x, k.y - 62 - k.lift, 'NO!', say(t, .74, 1.24), { dx: 6, fill: '#4b4788', col: '#fff', size: 38 }) + bubble(k.x, k.y - 62 - k.lift, 'NO WAY!', say(t, 1.95, 2.72), { dx: 8, fill: '#4b4788', col: '#fff', size: 26 }),
-  }) + stamp('FREE ROOK?', t, 3.95, 9, 372, 142, C.sun);
+/* где стоит камера: [x, y, масштаб, поворот, середина кадра] */
+const CHASE = (z = 2.5) => [160, 877 - 420 / z, z, 0, 900], FIT = (left, z) => [left + 518 / z, 1000 - 436 / z, z, 0, 900], ALL = (z = .9) => FIT(0, z), CORNER = (z = 1.21) => FIT(250, z);
+const CAM = [[0, ...CHASE()], [T.trap - .2, ...CHASE(2.54)], [T.trap + .7, ...CHASE(2.66)], [T.losing - .7, ...CHASE(2.68)], [T.losing + .2, ...ALL()], [T.king - .75, ...ALL(.91)], [T.king + .1, ...CORNER()], [T.only - .7, ...CORNER(1.22)], [T.only + .15, ...CHASE()], [E.if + .5, ...CHASE(2.54)], [E.if + 1.3, ...CORNER()], [T.runs - .55, ...CORNER(1.22)], [T.runs + .3, ...CHASE(2.5)], [DUR, ...CHASE(2.5)]];
+
+/* погоня: ладья приземляется, король отходит */
+const J = .44, b = DUR / 56, NEXT = [[51 * b, 'b3', 'b2'], [53.5 * b, 'b2', 'b3'], [DUR, 'b3', 'b4']]; // последние три прыжка ладьи (момент приземления); b — доля музыки
+const ROOK = [[0, 'b3', 'b4'], [5 * b, 'b4', 'b3'], ...NEXT], KING = [[T.no + .36, 'a4', 'a3'], [3.62, 'a3', 'a2'], [NEXT[0][0] + .55, 'a2', 'a3'], [NEXT[1][0] + .5, 'a3', 'a4']];
+const IFR = [T.if + .5, 'b3', 'b2'], IFK = [E.if - .36, 'a2', 'b2'], WHATIF = t => t >= T.if - .1 && t < T.runs - .4;
+const rookAt = t => { const m = ROOK.filter(x => t >= x[0] - J - .14).at(-1) || ROOK[0]; return hop(t, m[1], m[2], m[0] - J, m[0], 74); };
+const kingAt = t => { const m = KING.filter(x => t >= x[0] - .14).at(-1); return m ? hop(t, m[1], m[2], m[0], m[0] + J, 46) : on('a4'); };
+const checked = t => WHATIF(t) ? (t >= IFR[0] && t < IFK[0] ? 'a2' : '') : [['a4', 0, KING[0][0]], ['a3', 5 * b, KING[1][0]], ['a2', NEXT[0][0], KING[2][0]], ['a3', NEXT[1][0], KING[3][0]]].find(x => t >= x[1] && t < x[2])?.[0];
+
+const NIGHT_ = [[T.trap - .3, 0], [T.trap + .2, 1], [E.only + .1, 1], [T.if + .15, 0], [E.if + .5, 0], [E.if + 1.1, 1], [T.runs - .45, 1], [T.runs + .1, 0]];
+const TRY = { king: T.king + .28, bishop: T.bishop + .3, pawn: T.pawn + .34 }, LOCK = { h1: E.king - .1, g1: E.bishop + .12, h4: E.pawn - .12 };
+
+function draw(t) {
+  const if_ = WHATIF(t), eaten = if_ && t >= IFK[0] + J, r = if_ ? hop(t, IFR[1], IFR[2], IFR[0] - J, IFR[0], 74) : rookAt(t), k = if_ ? hop(t, IFK[1], IFK[2], IFK[0], IFK[0] + J, 60) : kingAt(t), flies = p => p.k > 0 && p.k < 1;
+  const cam = keys(t, CAM), far = cl((2.35 - cam.z) / .6), dim = ramp(t, NIGHT_), last = t > T.runs - .3, trap = win(t, T.trap - .1, T.losing - .2), you = win(t, T.losing - .25, T.king - .4), them = win(t, T.losing + .62, T.king - .4), only = win(t, T.only - .1, T.if + .2), free = t >= T.saved, end = win(t, E.if + .6, T.runs - .15);
+  const flat = if_ ? seg(t, IFK[0] + J - .1, IFK[0] + J) : 0, on1 = win(t, T.king - .25, T.bishop - .1), on2 = win(t, T.bishop - .3, T.pawn - .1), on3 = win(t, T.pawn - .3, T.only - .15), W1 = Math.max(you, end);
+  const a1 = bump(t, TRY.king, .5), a2 = bump(t, TRY.bishop, .62), a3 = bump(t, TRY.pawn, .5), bonk = bump(t, TRY.pawn + .2, .3), pulse = bump(t, T.nomoves + .28, .5), glad = i => free ? Math.abs(S(seg(t, T.saved + .1 + i * .13, T.saved + .9 + i * .13) * 2 * PI)) * 20 : 0;
+  const mad = t > T.losing + .7 && t < T.king, sad = t > T.losing + .8 && !free, calm = t > T.nocheck + .9 && !free, H1 = on('h1');
+  // белые: король, слон и Пип
+  const mood = (s, tries) => free ? 'joy' : calm ? 'smile' : tries > .15 ? 'shock' : sad ? (t > LOCK[s] ? 'sad' : 'worry') : 'smile', wob = pulse * S(t * 40) * 3;
+  const units = [
+    { type: 'k', c: 'w', ...H1, big: .24, k: Math.max(W1, on1, on2), mood: mood('h1', Math.max(a1, a2)), look: a2 > .1 ? [-1, 0] : a1 > .1 ? [0, -1] : calm ? [-.3, -.3] : [0, 0], dy: -36 * a1, dx: wob, lift: glad(0) },
+    { type: 'b', c: 'w', ...on('g1'), big: .24, k: Math.max(W1, on2), mood: mood('g1', 0), look: a2 > .1 ? [-.8, -.8] : [0, 0], dx: -36 * a2 + wob, dy: -36 * a2, lift: glad(1) },
+    { type: 'p', c: 'w', ...on('h4'), crown: true, big: .24, k: Math.max(W1, on3), mood: mood('h4', bonk), look: t > T.pawn && t < E.pawn ? [0, -1] : [0, 0], lift: 33 * a3 + glad(2), dx: wob, sy: 1 - .12 * bonk + 1e-4 },
+    { type: 'p', c: 'b', ...on('h5'), k: Math.max(on3, them), mood: 'smug', look: [0, 1], dy: -9 * bonk },
+    { type: 'r', c: 'b', ...on('e2'), k: Math.max(on1, them), mood: 'smug', look: [1, 0] }, { type: 'r', c: 'b', ...on('c1'), op: far, k: Math.max(on2, them), mood: 'smug', look: [1, 0] },
+    ...[['b', 'e7'], ['p', 'g6'], ['p', 'd5'], ['p', 'g4']].map(([type, s]) => ({ type, c: 'b', ...on(s), k: them, mood: 'smug', look: mad ? see(on(s), H1) : [0, 0] })),
+    // чёрный король
+    { type: 'k', c: 'b', ...k, k: last ? 1 : them, open: talk('king', t), lift: k.lift || 0, sx: k.sx ?? 1, sy: (k.sy ?? 1) + 1e-4, look: eaten ? [0, 0] : trap > .2 ? see(k, r) : flies(k) ? [0, k.y > 600 && !last ? 1 : -1] : see(k, r),
+      mood: eaten ? 'joy' : if_ ? (t > IFK[0] - .55 ? 'smug' : 'worry') : mad ? 'smug' : checked(t) || flies(k) ? 'shock' : 'worry' },
+    // белая ладья
+    ...(eaten ? [] : [{ type: 'r', c: 'w', ...r, k: Math.max(trap, you, only), open: talk('rook', t), lift: (r.lift || 0) + (only ? 34 * Math.abs(S(seg(t, T.only + .25, T.only + 1.15) * 2 * PI)) : 0), sx: (r.sx ?? 1) * (1 + .25 * flat), sy: (r.sy ?? 1) * (1 - .6 * flat) + 1e-4, look: trap > .3 || only > .3 ? [0, 0] : see(r, k),
+      mood: trap > .3 ? 'smug' : only > .3 || flies(r) ? 'joy' : if_ ? 'beg' : t > T.no && t < 2.5 ? 'sad' : t > T.losing + .7 && t < T.only ? 'worry' : last ? 'joy' : 'beg' }]),
+  ];
+  const red = checked(t), tiles = {}; if (red) tiles[red] = [1, RED];
+  // язык цвета: светлая клетка — твоя фигура, фиолетовая — чужая, розовая — под ударом
+  const mine = { h1: Math.max(W1, on1, on2), g1: Math.max(W1, on2), h4: Math.max(W1, on3), b3: Math.max(you, only) }, his = { e2: Math.max(them, on1), c1: Math.max(them, on2), h5: Math.max(them, on3) };
+  for (const s in mine) tiles[s] = [mine[s], YOURS]; for (const s of ['a2', 'c1', 'e2', 'g4', 'h5', 'd5', 'g6', 'e7']) tiles[s] ??= [his[s] ?? them, THEIRS];
+  if (on1 > 0) for (const s of ['f2', 'g2', 'h2']) tiles[s] = [on1 * io(seg(t, T.king - .05, T.king + .25)), RED];
+  if (on2 > 0) for (const s of ['d1', 'e1', 'f1']) tiles[s] = [on2 * io(seg(t, T.bishop - .05, T.bishop + .25)), RED];
+  if (on2 > 0 && a2 > .3) tiles.h1 = [1, RED];
+    const e2 = at('e2'), c1 = at('c1'), under = reach([e2[0] + 46, e2[1]], [992, e2[1]], io(seg(t, T.king - .05, T.king + .3)), on1) + reach([c1[0] + 46, c1[1]], [lerp(772, 898, cl(a2 * 1.6 - .3)), c1[1]], io(seg(t, T.bishop - .05, T.bishop + .3)), on2) + glow(r.x, r.y + 4, 112, only * .9) + (if_ ? puff(at('b2')[0], at('b2')[1] + 14, seg(t, IFK[0] + J - .05, IFK[0] + J + .55), 78, 11) : '');
+  const over = [['h1', on1], ['g1', on2], ['h4', on3]].map(([s]) => { const p = on(s); return lock(p.x + (t > LOCK[s] ? wob : 0), p.y + 45, .74, back(seg(t, LOCK[s], LOCK[s] + .2)) * (1 + .3 * pulse), seg(t, T.saved + .05, T.saved + .6)); }).join('')
+    + tick(H1.x, H1.y - 122, .62, back(seg(t, T.nocheck + 1.15, T.nocheck + 1.4)) * (1 - seg(t, T.draw - .25, T.draw - .05))) // короля никто не бьёт
+    + (!if_ && !last && t < 3.9 ? sweat(k.x, k.y - 22 - (k.lift || 0), t * .5, 2) : '')
+    + bubble(r.x, r.y - 52 - (r.lift || 0), 'TAKE ME!', t < 1 ? say(t, -.2, .98) : say(t, DUR - .1, 99), { dx: 14 }) + bubble(k.x, k.y - 62 - (k.lift || 0), 'NO!', say(t, T.no - .02, T.no + 1.1), { dx: 14, size: 38, ...NIGHT })
+    + bubble(H1.x, H1.y - 62, 'YOU', say(t, T.losing - .1, T.king - .55), { dx: -22, size: 50, fill: C.sun });
+  // надписи: каждая стоит достаточно долго, чтобы её спокойно прочитать
+  const eq = (s, a, y, fill, size = 118) => txt(s, 477, y, size, { k: lerp(.8, 1, back(seg(t, a, a + .22))), op: seg(t, a, a + .12) * (1 - seg(t, T.draw - .25, T.draw - .05)), fill });
+  const sums = t > T.nocheck - .1 && t < T.draw ? eq('NO MOVES', T.nocheck, 330) + eq('+ NO CHECK', T.nocheck + 1.1, 470) + eq('= STALEMATE', T.stale, 610, C.sun, 108) : '';
+  const d0 = T.draw + .2, dr = win(t, d0, T.runs - .35, .2), big = dr > 0 ? txt('DRAW!', 477, 490, 230, { fill: C.sun, k: lerp(.7, 1, back(seg(t, d0, d0 + .28))), op: dr }) : '';
+  const cta = win(t, T.runs + .3, KING.at(-1)[0] + .1, .2), turn = cta > 0 ? `<g opacity="${cta}">${txt('YOUR TURN!', 540, 290, 130, { fill: C.sun })}<text x="540" y="383" font-size="54" font-weight="700" fill="#fffaf0" stroke="${C.ink}" stroke-width="12" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">Play it free. Link in profile</text></g>` : '';
+  return stage(t, cam, { dim, units, tiles, under, over }) + (if_ ? `<rect width="1080" height="1920" fill="#4a2fa8" opacity="${.12 * win(t, T.if - .1, T.runs - .4, .35)}"/>` : '') + sums + big + turn;
 }
-function sTrap(t) { // 4.8–6.25: невинные глаза становятся хитрыми, и король всё понял
-  const r = on('b3'), k = on('a2'), sly = t > 4.95, cry = t >= 5.25;
-  if (cry) return B(t, { ...keys(t, [[5.25, 62, 800, 4.9, 2, 1060], [5.4, 62, 800, 5.5, 3, 1060], [6.25, 62, 800, 6.1, 6, 1060]]), s: [S(t * 83) * 7, S(t * 71) * 7] }, {
-    tint: hot('a2'), under: rays(k.x, k.y, t * 2.4, .36, 420, 26, '#ff5d6c'), extra: [king(t, k, { look: [.25, .1], rot: S(t * 58) * 4, blink: false })], over: sweat(k.x, k.y - 22, t),
-  }) + red(.5) + stamp("IT'S A", t, 5.27, 99, 214, 128, '#fffaf0', -4) + stamp('TRAP!', t, 5.52, 99, 458, 250, '#ff5d6c', -4);
-  return B(t, keys(t, [[4.8, ...K(136, 3.5, 7, -2.5)], [5.0, 187, 688, 5.7, -4, 1010], [5.25, 187, 688, 6, -5, 1010]]), {
-    tint: hot('a2'), look: [187, 687], under: sly ? rays(r.x, r.y, t * 2, .3, 420, 26, '#ff5d6c') : '',
-    extra: [king(t, k, { look: [.7, -.7], rot: S(t * 50) * 1.6 }), rook(t, r, { mood: sly ? 'smug' : 'beg', look: sly ? [-.25, .1] : [0, 0], rot: sly ? 4 * S((t - 4.95) * 9) : 0, blink: false })],
-  }) + red(.55 * seg(t, 4.95, 5.1));
-}
-function sLosing(t) { // ты за белых и проигрываешь: сначала лицо короля, потом вся доска
-  const all = t >= 5.5, far = s => Math.hypot(at(s)[0] - 937, at(s)[1] - 937) / 125, k = lerp(.5, .07, io(seg(t, 5.75, 6.4)));
-  const boss = Object.fromEntries(['e7', 'g6', 'd5', 'h5', 'g4', 'e2', 'c1', 'a2'].map(s => { const w = all ? Math.max(0, S((t - 5.5) * 8 - far(s) * .55)) : 0; return [s, { mood: 'smug', sx: 1 + .16 * w, sy: 1 + .2 * w, lift: 10 * w }]; }));
-  return B(t, { ...keys(t, [[4.85, ...K(838, 3.1, 8)], [5.42, ...K(842, 3.25, 8)], [5.8, 500, 500, 1.02, 0, 900], [7.05, 500, 500, 1.07, 0, 900]]), s: all ? [S(t * 47) * 3, S(t * 41) * 3] : [0, 0] }, {
-    pos: { ...POS, a2: 'kb' }, look: H1, tint: all ? {} : { h1: '#ffe79a', g1: '#ffe79a' },
-    mood: { ...boss, h1: { mood: all ? 'worry' : 'smile', dx: all ? S(t * 60) * 2.5 : 0 }, g1: { mood: all ? 'worry' : 'smile', dx: all ? S(t * 55) * 2 : 0 } },
-    extra: [rook(t, on('b3'), { mood: all ? 'worry' : 'smile', look: [0, 0] }), pip(t, on('h4'), { mood: all ? 'worry' : 'smile', look: all ? [-.4, -1] : [0, 0] })],
-    over: txt('YOU', 930, 858, 56, { fill: C.sun, k: back(seg(t, 4.95, 5.1)), w: 12 }),
-  }) + red(all ? .5 + .2 * S(t * 9) : 0) + tug(k, seg(t, 5.68, 5.84));
-}
-function sKing(t) { // 7.05–8.7: королю некуда
-  const TRY = [['g2', 7.62], ['h2', 8.02]], now = TRY.filter(x => t >= x[1]).at(-1), j = now ? S(cl((t - now[1]) / .22) * PI) : 0, d = now ? at(now[0]).map((v, i) => (v - H1[i]) / 125) : [0, 0], b = io(seg(t, 7.14, 7.46));
-  return B(t, { ...keys(t, [[7.05, ...K(630, 2.7, 8)], [7.16, ...K(640, 2.7, 8)], [7.52, ...K(850, 3.05, 8)], [8.7, ...K(856, 3.2, 8)]]), s: now ? shake(t, now[1] + .08, .22, 12) : [0, 0] }, {
-    under: beam(t, [E2[0] + 30, E2[1]], [1000, E2[1]], b, { col: '#ff5d6c' }), look: H1, tint: Object.fromEntries(TRY.filter(x => t >= x[1]).map(x => hot(x[0])).flatMap(Object.entries)),
-    mood: { e2: { mood: 'angry', look: [1, .1], sx: 1 + .08 * S(seg(t, 7.08, 7.3) * PI) }, h1: { mood: j > .1 ? 'shock' : 'worry', look: d, dx: d[0] * 26 * j, dy: d[1] * 30 * j, rot: d[0] * 9 * j }, g1: { mood: 'worry', look: [1, 0] } },
-    extra: [pip(t, on('h4'), { mood: 'worry', look: [0, 1] })], over: TRY.map(x => cross(...at(x[0]), .46, back(seg(t, x[1] + .08, x[1] + .24)))).join(''),
-  }) + red(.28);
-}
-function sBishop(t) { // 8.7–10.25: слон закрывает короля и отойти не может
-  const a = io(seg(t, 9.28, 9.44)) * (1 - io(seg(t, 9.66, 9.8))), open = a > .55, b = io(seg(t, 8.84, 9.16)), hit = [G1[0] - 38, G1[1]], back2 = seg(t, 9.8, 10.1);
-  return B(t, { ...keys(t, [[8.7, ...K(345, 2.7, 8)], [8.84, ...K(352, 2.7, 8)], [9.22, ...K(852, 3.05, 8)], [10.25, ...K(858, 3.25, 8)]]), s: open ? [S(t * 80) * 9, S(t * 71) * 9] : shake(t, 9.8, .25, 12) }, {
-    under: beam(t, [C1[0] + 30, C1[1]], open ? [H1[0] - 24, H1[1]] : hit, b, { col: '#ff5d6c' }), look: H1, tint: open ? hot('h1') : {},
-    mood: { c1: { mood: 'angry', look: [1, 0] }, g1: { mood: a > .2 ? 'shock' : b > .9 ? 'angry' : 'smile', look: a > .2 ? [1, .6] : [-1, 0], dx: -40 * a, dy: -52 * a, rot: -12 * a }, h1: { mood: open ? 'shock' : 'worry', look: [-1, 0], rot: open ? S(t * 75) * 7 : 0, dx: open ? 8 : -5 } },
-    extra: [pip(t, on('h4'), { mood: 'worry', look: [-.5, 1] })], over: (b === 1 && !open ? [0, 1, 2].map(i => spokes(...hit, (t * 3.1 + i / 3) % 1, 30, 7, i % 2 ? '#fff' : C.sun, 7)).join('') : '') + spokes(...hit, back2, 60, 12),
-  }) + red(open ? .7 : .2);
-}
-function sPip(t) { // 10.25–11.75: Пип упёрся
-  const H = [[10.48, .36, 30], [10.98, .4, 33]], h = H.find(x => t >= x[0] && t < x[0] + x[1]), l = h ? S(seg(t, h[0], h[0] + h[1]) * PI) * h[2] : 0, hits = H.map(x => x[0] + x[1] / 2), bonk = hits.filter(x => t >= x).at(-1), q = bonk ? seg(t, bonk, bonk + .2) : 1, done = t > 11.38;
-  return B(t, { ...keys(t, [[10.25, ...K(890, 3.5, 5, 2)], [11.9, ...K(892, 3.8, 5, 3)]]), s: bonk ? shake(t, bonk, .22, 14) : [0, 0] }, {
-    dim: .34, focus: ['h5'], mood: { h5: { mood: bonk ? 'joy' : 'smug', look: [0, 1], dy: -14 * S(q * PI), rot: done ? S(t * 15) * 3 : 0 } },
-    extra: [pip(t, { ...on('h4'), lift: l, sx: 1 + .1 * S(q * PI), sy: 1.0001 - .13 * S(q * PI) }, { mood: done ? 'sad' : bonk && q < 1 ? 'shock' : 'smile', look: done ? [0, .5] : [0, -1], blink: false })],
-    over: (bonk ? spokes(H4[0], H4[1] - 62, q, 46, 9) : '') + (done ? dizzy(H4[0], H4[1] - 52, t, 42) : ''),
-  });
-}
-const PAIR = K(125, 3.2, 7, -1);
-function sFree(t) { // 11.75–13.25: свободна только ладья
-  const j = seg(t, 12.55, 12.97), th = 2 * PI * io(j), l = S(j * PI) * 50 + 55 - 55 * Math.cos(th) + (t < 12.45 ? Math.abs(S((t - 11.75) * 9)) * 9 : 0), r = on('b3'), ld = S(seg(t, 12.97, 13.15) * PI);
-  return B(t, { ...keys(t, [[11.75, ...K(140, 3.1, 7, -1)], [13.25, ...PAIR]]), s: shake(t, 12.97, .2, 10) }, {
-    dim: .5, tint: { b3: '#fff0a0' }, under: rays(r.x, r.y, t * 3, .42, 620, 44) + `<ellipse cx="${r.x}" cy="${r.y + 53}" rx="${41 - 16 * S(j * PI)}" ry="9" fill="#04262c" opacity=".33"/>`, pos: { ...POS, a2: 'kb' }, focus: ['a2'], mood: { a2: { mood: 'worry', look: [.7, -.7] } },
-    extra: [rook(t, { x: r.x - 55 * S(th), y: r.y, lift: l + 1e-3, sy: 1.0001 - .15 * ld, sx: 1 + .12 * ld }, { mood: 'joy', rot: th * 180 / PI, look: [0, 0], sh: 0 })],
-    over: spokes(r.x, r.y, seg(t, 11.8, 12.15), 84, 12) + dust(t, [r.x, r.y], 12.97),
-  });
-}
-function sEat(t) { // 13.25–15.35: а если взять?
-  const r = hop(t, ...HR('b3', 'b2', 13.85)), k = hop(t, 'a2', 'b2', 14.78, 15.0, 40), eaten = t >= 15.0, sq = seg(t, 14.93, 15.0), gulp = S(seg(t, 15.42, 15.62) * PI), chew = eaten && t < 15.42 ? S((t - 15) * 24) : 0;
-  return B(t, { ...keys(t, [[13.08, ...PAIR], [14.3, ...K(125, 3.4, 7, 1)], [15.0, ...K(160, 3.6, 7, 2)], [15.65, ...K(170, 3.85, 7, 2.5)]]), s: eaten ? shake(t, 15.0, .25, 14) : shake(t, 13.85, .22, 12) }, {
-    tint: eaten ? { b2: '#cfc4ff' } : t > 13.85 ? hot('a2') : {}, look: B2,
-    extra: [[B2[1] - 3, dust(t, B2, 13.85)], king(t, k, { mood: eaten ? 'joy' : t > 14.3 ? 'angry' : t > 13.95 ? 'flat' : 'worry', look: to(k, r), ...(eaten ? { sx: 1.1 + .05 * chew - .12 * gulp, sy: .97 - .05 * chew + .1 * gulp } : {}), rot: t > 14.3 && t < 14.7 ? S(t * 40) * 3 : 0, blink: t > 14.05 && t < 14.17 }),
-      ...(eaten ? [] : [rook(t, { ...r, lift: r.lift || (t > 13.95 ? Math.abs(S((t - 13.95) * 8)) * 8 : 0), ...(sq ? { sy: 1 - .8 * sq, sx: 1 + .3 * sq } : {}) }, { mood: t > 14.5 ? 'joy' : 'beg', look: to(r, k), rot: -5 })])],
-    over: bubble(k.x, k.y - 62 - k.lift, 'FINE!', say(t, 14.3, 14.82), { dx: 24, fill: '#4b4788', col: '#fff', size: 38 }) + puff(...B2, seg(t, 14.97, 15.35), 74, 10),
-  }) + `<rect width="1080" height="1920" fill="#4a2fa8" opacity=".13"/>` + stamp('WHAT IF...', t, 13.11, 15.2, 330, 136, '#fffaf0', -4);
-}
-const CORNER = K(748, 1.78, 8);
-function sStuck(t) { // 15.35–18.9: каждый дёргается и не может сойти; ходов нет, шаха нет — пат, и белые хитро улыбаются
-  const X = [[H1, 15.72], [G1, 15.96], [H4, 16.2]], eq = 1 - seg(t, 17.95, 18.05), won = t > 18.02, calm = t > 16.55, q = calm && !won ? S((t - 16.55) * 7.5) : 0;
-  const nudge = i => { const k = cl((t - X[i][1] + .1) / .3); return S(k * PI * 3) * (1 - k); }, glad = i => (won ? Math.abs(S(seg(t, 18.02 + i * .05, 18.36 + i * .05) * PI)) * 16 : 0);
-  return B(t, { ...keys(t, [[15.35, ...K(752, 1.9, 8)], [15.65, ...CORNER], [16.3, ...CORNER], [16.62, ...K(862, 2.66, 8)], [17.24, ...K(864, 2.72, 8)], [17.94, ...K(868, 2.9, 8)], [18.1, ...K(860, 2.58, 8)], [18.9, ...K(864, 2.76, 8)]]), s: shake(t, 18.1, .3, 18) }, {
-    dim: won ? .3 : .42, focus: ['g1', 'h1'], under: calm ? '' : beam(t, E2, [1000, E2[1]], 1, { col: '#ff5d6c', op: .3 }),
-    mood: { h1: { mood: won ? 'smug' : calm ? 'smile' : t > 15.72 ? 'sad' : 'worry', look: won ? [-.9, 0] : calm ? [q, -.2] : [0, .5], dx: nudge(0) * -9, lift: glad(0) + Math.abs(nudge(0)) * 8 }, g1: { mood: won ? 'smug' : t > 15.96 ? 'sad' : 'worry', look: won ? [.9, 0] : calm ? [.8, -.1] : [0, .4], dx: nudge(1) * -9, lift: glad(1) } },
-    extra: [pip(t, { ...on('h4'), lift: Math.abs(nudge(2)) * 12 + glad(2) }, { mood: won ? 'smug' : t > 16.2 ? 'sad' : 'worry', look: won ? [-.2, .9] : [0, .5] })],
-    over: X.map(([p, a]) => cross(p[0] + 36, p[1] - 44, .36, back(seg(t, a, a + .16)) * (won ? 1 - seg(t, 18.02, 18.12) : 1))).join(''),
-  }) + `<rect width="1080" height="1920" fill="#4a2fa8" opacity="${won ? .06 : .13}"/>` +
-    (eq > 0 ? txt('NO MOVES', 540, 640, 136, { k: back(seg(t, 16.6, 16.78)), op: eq * seg(t, 16.6, 16.66) }) + txt('+ NO CHECK', 540, 796, 136, { fill: C.sun, k: back(seg(t, 17.28, 17.46)), op: eq * seg(t, 17.28, 17.34) }) : '') + stamp('STALEMATE', t, 18.08, 99, 720, 152, C.sun);
-}
-function sDraw(t) { // 18.9–19.95: ничья, и чёрный король это понял
-  const late = t > 19.42;
-  return B(t, { ...keys(t, [[18.9, ...K(232, 2.85, 8, 1)], [19.95, ...K(226, 3.15, 8, 3)]]), s: shake(t, 18.95, .5, 30) }, {
-    under: rays(...B2, t * 2, .42, 900, 60), look: B2, mood: { c1: { mood: late ? 'angry' : 'shock', look: [-.7, -.8], rot: late ? -4 : 0 } },
-    extra: [king(t, on('b2'), { mood: late ? 'worry' : 'shock', rot: S(t * 52) * (late ? 1.5 : 4), look: late ? [.8, .8] : [0, 0] })], over: sweat(B2[0], B2[1] - 22, t, 4),
-  }) + flash(t, 18.95, .22, '#fff', .6) + stamp('DRAW!', t, 18.95, 99, 372, 250, C.sun, -5);
-}
-function sSaved(t) { // 19.95–22.5: проигрывал и спасся
-  const up = t >= 21.25, k = lerp(.07, .5, back(seg(t, 21.3, 21.75))), jump = (d, a = 30) => up ? Math.abs(S((t - 21.25) * 9.5 + d)) * a : 0;
-  return B(t, { ...keys(t, [[19.95, ...K(772, 1.84, 8)], [21.2, ...K(776, 1.9, 8)], [21.5, ...K(768, 1.8, 8)], [22.5, ...K(774, 1.88, 8)]]), s: shake(t, 21.3, .35, 18) }, {
-    under: up ? rays(875, 800, t * 3, .42, 900, 64) : '', dim: up ? 0 : .3, focus: ['g1', 'h1'],
-    mood: { h1: { mood: up ? 'joy' : 'worry', lift: jump(0), dx: up ? 0 : S(t * 55) * 2.4 }, g1: { mood: up ? 'joy' : 'worry', lift: jump(.9), dx: up ? 0 : S(t * 51) * 2 }, h5: { mood: up ? 'shock' : 'smug', look: [0, 1] }, g4: { mood: up ? 'shock' : 'smug', look: [1, 1] }, e2: { mood: up ? 'shock' : 'smug', look: [1, .3] }, g6: { mood: up ? 'shock' : 'smug' } },
-    extra: [pip(t, { ...on('h4'), lift: jump(.4, 24) }, { mood: up ? 'joy' : 'worry' })], over: up ? spokes(875, 880, seg(t, 21.3, 21.7), 150, 14) : '',
-  }) + red(up ? 0 : .4) + SHADE + tug(k, 1);
-}
-function sRun(t) { // на самом деле он бежит, и погоня приходит в первый кадр
-  const RR = [HR('b3', 'b2', T0), HR('b2', 'b3', T0 + 1.25), HR('b3', 'b4', DUR)], KR = [HK('a2', 'a3', T0 + .8), HK('a3', 'a4', T0 + 2.05)], r = walk(t, RR), k = walk(t, KR), o = 1 - seg(t, DUR - .34, DUR - .16);
-  const chk = (a, s) => { const [x, y] = at(s), e = say(t, a, a + .72); return e > 0 ? txt('CHECK!', x + 26, y - 78, 42, { fill: '#ff5d6c', k: e, rot: -6, w: 9 }) : ''; };
-  return B(t, { ...keys(t, [[T0 - 1, ...PAIR], [T0 + .96, ...K(136, 3.3, 7, 1.5)], [T0 + 1.3, ...K(140, 3.3, 6, 1.5)], [T0 + 2.16, ...K(140, 3.36, 6, -1)], [T0 + 2.48, ...START], [DUR, ...START]]), s: t < T0 + .5 ? shake(t, T0, .25, 14) : shake(t, T0 + 1.25, .25, 14) }, {
-    tint: hot(t < T0 ? '' : t < T0 + .8 ? 'a2' : t > T0 + 1.25 && t < T0 + 2.05 ? 'a3' : ''), look: [125, k.y],
-    extra: [...[[T0, 'b2'], [T0 + 1.25, 'b3']].map(([a, s]) => [at(s)[1] - 3, dust(t, at(s), a)]),
-      ...(flies(k) ? [[0, trail([.04, .08, .12].map(d => walk(t - d, KR)), '#4b4788', .3)]] : []),
-      king(t, k, { mood: t < T0 - .3 ? 'worry' : 'shock', look: flies(k) ? [.5, -1] : to(k, r), rot: S(t * 50) * 1.6 }),
-      rook(t, { ...r, lift: r.lift || (t < T0 - .4 ? Math.abs(S((t - T0 + 1) * 9)) * 9 : Math.abs(S((t - T0) * 9)) * 7) }, { mood: 'joy', look: to(r, k), rot: flies(r) ? -6 : 0 })],
-    over: (t > T0 - .25 ? sweat(k.x, k.y - 22, t) : '') + chk(T0, 'a2') + chk(T0 + 1.25, 'a3') + bubble(r.x, r.y - 50 - r.lift, 'TAKE ME!', say(t, DUR - .08, 99), { dx: -34, rot: -3 }),
-  }) + flash(t, T0 - 1, .2, '#fff', .7) + (t > T0 - .6 ? `<g opacity="${o}">` + txt('KEEP HIM', 540, 300, 146, { k: back(seg(t, T0 - .6, T0 - .4)) }) + txt('RUNNING', 540, 456, 166, { fill: C.sun, k: back(seg(t, T0 - .4, T0 - .2)) + .02 * S(t * 7) * seg(t, T0 - .2, T0 - .1) }) + `<text x="540" y="552" font-size="50" font-weight="700" fill="#fffaf0" stroke="${C.ink}" stroke-width="11" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" opacity="${seg(t, T0 - .2, T0)}">Play it free. Link in profile</text></g>` : '');
-}
-const SCENE = { hook: sHook, trap: sTrap, losing: sLosing, king: sKing, bishop: sBishop, pip: sPip, free: sFree, eat: sEat, stuck: sStuck, draw: sDraw, saved: sSaved, run: sRun };
 player({
-  capY: 1518, // чуть ниже обычного, чтобы буквы не касались подставки короля
-  dur: CUT.at(-1)[1] + DUR - CUT.at(-1)[2], cuts: CUT.map(([n, a, i, r]) => [a, t => { NOW = t; return SCENE[n](i + (t - a) * r); }]),
-  cap: "Take me!|No!|Take me!|No way!|Why won't|this king|take a|free rook?|It's a trap!|You're White.|And you're|losing badly.|Your king|can't move.|Your bishop|must guard him.|Pip the pawn|is stuck.|Only your rook|is free.|So if|the king|takes it...|Fine!|you have|no moves left.|No moves,|and no check?|That's|stalemate.|A draw!|You were|losing...|and you just|saved the game!|Every jump|is check,|so the king|must run...|and your rook|never stops.",
-  hide: /^(take me|it's a trap|no!|no way|fine|no moves,|and no check|stalemate|a draw)/i,
+  dur: DUR, draw,
+  cap: "~Take me!|~No!|Why is this king/running from a free rook?|It's a trap.|You're White,/and you're losing.|Your king/can't move.|Your bishop/can't move.|Your pawn/can't move.|Only your rook can.|So if the black king/takes it...|you have no moves left.|~No moves,/and no check?|~That's stalemate.|~The game is a draw.|And you're saved!|That's why/he keeps running...|and your rook/keeps asking.",
 });

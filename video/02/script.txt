@@ -1,17 +1,9 @@
 This move looks illegal. But it's checkmate.
 
-One move earlier... Check! The black king can't run.
+One move earlier, the black king is in check. So this pawn jumps two squares, and blocks the bishop.
 
-So this pawn jumps two squares. He blocks the bishop. And now YOUR king is in check!
+But chess has a strange old rule. When a pawn jumps two squares, it leaves a shadow on the square it skipped. For just one move, another pawn can catch it.
 
-Brilliant. Except... he jumped right past Pip.
+So Pip steps on the shadow... and the real pawn is gone! Now the bishop sees the king. Checkmate.
 
-When a pawn jumps two squares, it leaves a shadow on the square it skipped.
-
-The queen can't catch it. The king can't catch it. Only a pawn can.
-
-So Pip takes one step... and the real pawn is gone! The bishop sees the king. Checkmate.
-
-But be quick. The shadow lasts only one move.
-
-So... can you name this move?
+Can you name this move?
