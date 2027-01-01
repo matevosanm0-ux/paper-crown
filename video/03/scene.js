@@ -93,12 +93,12 @@ function sFree(t) { // 11.75–13.25: свободна только ладья
 }
 function sEat(t) { // 13.25–15.35: а если взять?
   const r = hop(t, ...HR('b3', 'b2', 13.85)), k = hop(t, 'a2', 'b2', 14.78, 15.0, 40), eaten = t >= 15.0, sq = seg(t, 14.93, 15.0), gulp = S(seg(t, 15.42, 15.62) * PI), chew = eaten && t < 15.42 ? S((t - 15) * 24) : 0;
-  return B(t, { ...keys(t, [[13.25, ...PAIR], [14.3, ...K(125, 3.4, 7, 1)], [15.0, ...K(160, 3.6, 7, 2)], [15.65, ...K(170, 3.85, 7, 2.5)]]), s: eaten ? shake(t, 15.0, .25, 14) : shake(t, 13.85, .22, 12) }, {
+  return B(t, { ...keys(t, [[13.08, ...PAIR], [14.3, ...K(125, 3.4, 7, 1)], [15.0, ...K(160, 3.6, 7, 2)], [15.65, ...K(170, 3.85, 7, 2.5)]]), s: eaten ? shake(t, 15.0, .25, 14) : shake(t, 13.85, .22, 12) }, {
     tint: eaten ? { b2: '#cfc4ff' } : t > 13.85 ? hot('a2') : {}, look: B2,
     extra: [[B2[1] - 3, dust(t, B2, 13.85)], king(t, k, { mood: eaten ? 'joy' : t > 14.3 ? 'angry' : t > 13.95 ? 'flat' : 'worry', look: to(k, r), ...(eaten ? { sx: 1.1 + .05 * chew - .12 * gulp, sy: .97 - .05 * chew + .1 * gulp } : {}), rot: t > 14.3 && t < 14.7 ? S(t * 40) * 3 : 0, blink: t > 14.05 && t < 14.17 }),
       ...(eaten ? [] : [rook(t, { ...r, lift: r.lift || (t > 13.95 ? Math.abs(S((t - 13.95) * 8)) * 8 : 0), ...(sq ? { sy: 1 - .8 * sq, sx: 1 + .3 * sq } : {}) }, { mood: t > 14.5 ? 'joy' : 'beg', look: to(r, k), rot: -5 })])],
     over: bubble(k.x, k.y - 62 - k.lift, 'FINE!', say(t, 14.3, 14.82), { dx: 24, fill: '#4b4788', col: '#fff', size: 38 }) + puff(...B2, seg(t, 14.97, 15.35), 74, 10),
-  }) + `<rect width="1080" height="1920" fill="#4a2fa8" opacity=".13"/>` + stamp('WHAT IF...', t, 13.28, 15.2, 330, 136, '#fffaf0', -4);
+  }) + `<rect width="1080" height="1920" fill="#4a2fa8" opacity=".13"/>` + stamp('WHAT IF...', t, 13.11, 15.2, 330, 136, '#fffaf0', -4);
 }
 const CORNER = K(748, 1.78, 8);
 function sStuck(t) { // 15.35–18.9: каждый дёргается и не может сойти; ходов нет, шаха нет — пат, и белые хитро улыбаются
@@ -143,6 +143,6 @@ const SCENE = { hook: sHook, trap: sTrap, losing: sLosing, king: sKing, bishop: 
 player({
   capY: 1518, // чуть ниже обычного, чтобы буквы не касались подставки короля
   dur: CUT.at(-1)[1] + DUR - CUT.at(-1)[2], cuts: CUT.map(([n, a, i, r]) => [a, t => { NOW = t; return SCENE[n](i + (t - a) * r); }]),
-  cap: "Take me!|No!|Take me!|No way!|Why won't|this king|take a|free rook?|It's a trap!|You're White.|And you're|losing badly.|Your king|can't move.|Your bishop|can't leave him.|And Pip|is stuck.|Only your rook|is free.|So if|the king|takes it...|Fine!|you have|no moves left.|No moves,|and no check?|That's|stalemate.|A draw!|You were|losing...|and you just|saved the game!|So the king|has to run.|And your rook|never stops.",
+  cap: "Take me!|No!|Take me!|No way!|Why won't|this king|take a|free rook?|It's a trap!|You're White.|And you're|losing badly.|Your king|can't move.|Your bishop|must guard him.|Pip the pawn|is stuck.|Only your rook|is free.|So if|the king|takes it...|Fine!|you have|no moves left.|No moves,|and no check?|That's|stalemate.|A draw!|You were|losing...|and you just|saved the game!|Every jump|is check,|so the king|must run...|and your rook|never stops.",
   hide: /^(take me|it's a trap|no!|no way|fine|no moves,|and no check|stalemate|a draw)/i,
 });

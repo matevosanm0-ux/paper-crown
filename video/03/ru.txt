@@ -7,8 +7,8 @@ It's a trap!|Это ловушка!
 You're White.|Ты играешь белыми.
 And you're losing badly.|И проигрываешь вчистую.
 Your king can't move.|Твоему королю некуда идти.
-Your bishop can't leave him.|Слону нельзя его бросить.
-And Pip is stuck.|А Пип упёрся.
+Your bishop must guard him.|Слон обязан его прикрывать.
+Pip the pawn is stuck.|Пешка Пип упёрлась.
 Only your rook is free.|Ходить может только ладья.
 So if the king takes it...|И если король её съест...
 Fine!|Ладно!
@@ -19,5 +19,6 @@ That's stalemate.|Это пат.
 A draw!|Ничья!
 You were losing...|Ты проигрывал...
 and you just saved the game!|и только что спас партию!
-So the king has to run.|Вот король и убегает.
-And your rook never stops.|А твоя ладья не отстанет никогда.
+Every jump is check,|Каждым прыжком она даёт шах,
+so the king must run...|и королю надо бежать...
+and your rook never stops.|а твоя ладья не отстанет никогда.
