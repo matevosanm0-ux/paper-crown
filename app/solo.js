@@ -21,3 +21,12 @@ export function soloMoves(map, from) {
   }
   return out;
 }
+// кратчайший путь: за сколько ходов собрать все клетки left и куда идти первым ходом
+export function shortest(map, hero, left) {
+  let q = [[map, hero, new Set(left), null, 0]]; const seen = new Set();
+  while (q.length) {
+    const [m, h, L, first, n] = q.shift(); if (!L.size) return { to: first, len: n };
+    for (const t of soloMoves(m, h)) { const l = new Set(L); l.delete(t); const k = t + [...l].sort(); if (seen.has(k)) continue; seen.add(k); const x = { ...m, [t]: m[h] }; delete x[h]; q.push([x, t, l, first || t, n + 1]); }
+  }
+  return null;
+}

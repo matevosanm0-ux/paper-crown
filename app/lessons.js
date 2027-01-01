@@ -19,7 +19,7 @@ const CHOICE = { id: 'pip', icon: 'boss', name: ["Pip's move", 'Ход Пипа'
     share: ['This pawn is one step from becoming a queen. And that move loses the game! What would you do?', 'Пешка в одном шаге от ферзя. И этот ход проигрывает партию! А как сыграешь ты?'] },
   steps: [
     { k: 'move', pip: 1, hero: 'f7', fen: '8/3p1P1R/2p1k3/3nP3/3PK3/1r6/8/8 w - - 1 43', goal: ['f8=N#'],
-      text: ['One step to the crown. But Black is about to give mate with the rook on e3. Move Pip and choose who he becomes.', 'До короны один шаг. Но чёрные вот-вот поставят мат ладьёй на e3. Сделай ход Пипом и выбери, кем он станет.'],
+      text: ['One step to the crown. But Black is about to give mate with the rook on e3. Move Pip and choose who he becomes.', 'До короны один шаг, но чёрные грозят матом: ладья на e3. Сходи Пипом и выбери, кем он станет.'],
       ok: ['Checkmate! Pip never got the crown. He got the win. This position is from a real game.', 'Мат! Короны Пип не получил. Зато он выиграл партию. Эта позиция — из настоящей игры.'],
       wrong: { '*': ['The rook slides to e3. Checkmate, White loses. Rewind and choose again.', 'Ладья приходит на e3. Мат, белые проиграли. Отмотай назад и выбери ещё раз.'] }, punish: 'Re3#' },
   ] };
@@ -31,15 +31,15 @@ const SHADOW = {
     wrong: { '*': ['The shadow is gone, and the mate went with it. Rewind and look at Pip.', 'Тень исчезла, и мат вместе с ней. Отмотай назад и посмотри на Пипа.'] } }) };
 
 export const LEVELS = [
-  { id: 1, name: ['Meet your army', 'Твоя армия'], lessons: [
+  { id: 1, name: ['Meet your army', 'Твоя армия'], won: ['Now you know how every piece moves.', 'Теперь ты знаешь, как ходит каждая фигура.'], lessons: [
     { id: 'pawn', icon: 'p', name: ['Pip', 'Пешка'], title: ['Pip the pawn', 'Пешка Пип'], steps: [
       say('p', 'smile', "Hi, I'm Pip. I'm the smallest piece on the board, and one day I'm going to be a queen. For now the crown is paper.", 'Привет, я Пип. Я самая маленькая фигура на доске, но однажды стану ферзём. Корона пока бумажная.'),
-      collect('Pe2', 'e2', ['e3'], 1, 'I walk straight ahead, one square at a time. Tap me, then tap the star.', 'Я хожу прямо вперёд, по одной клетке. Нажми на меня, потом на звезду.'),
+      collect('Pe3', 'e3', ['e4'], 1, "I walk straight ahead, one square at a time. Tap the star and I'll step there.", 'Я хожу прямо вперёд, по одной клетке. Нажми на звезду, и я шагну туда.'),
       collect('Pd2', 'd2', ['d4'], 1, 'On my very first move I may go two squares. Get the star in one move.', 'Самым первым ходом я могу шагнуть сразу на две клетки. Возьми звезду за один ход.'),
       collect('Pd4 re5', 'd4', [], 1, 'I capture sideways: one square diagonally forward. Grab that rook.', 'А бью я наискосок, на одну клетку вперёд. Забери эту ладью.'),
       tap('Pd4 nc5 bd5 re5', ['c5', 'e5'], 'Which pieces can I capture? Tap them all.', 'Кого я могу побить? Нажми на всех.', { from: 'd4', ok: ['Right. The one in front of me just blocks the road.', 'Верно. Тот, кто стоит прямо передо мной, просто мешает пройти.'] }),
       collect('Pb2 nc3 bd4', 'b2', ['d5'], 3, 'Take both pieces and reach the star in three moves.', 'Побей обе фигуры и дойди до звезды за три хода.'),
-      say('p', 'joy', 'If I reach the last row, I turn into any piece I choose. Remember this: it will decide a game soon.', 'Если я дойду до последнего ряда, то превращусь в любую фигуру на выбор. Запомни: скоро это решит партию.'),
+      say('p', 'joy', 'If I reach the last row, I turn into a queen, a rook, a bishop or a knight. Remember this: it will decide a game soon.', 'Если я дойду до последнего ряда, то превращусь в ферзя, ладью, слона или коня. Запомни: скоро это решит партию.'),
     ] },
     { id: 'rook', icon: 'r', name: ['Rook', 'Ладья'], title: ['Rocky the rook', 'Ладья Рокки'], steps: [
       say('r', 'smile', "I'm Rocky. I go straight: up, down, left or right, as far as the road is clear.", 'Я Рокки. Хожу только прямо: вверх, вниз, влево и вправо, пока дорога свободна.'),
@@ -77,14 +77,14 @@ export const LEVELS = [
       move('6k1/5ppp/8/8/8/8/4PrPP/4K3 w - - 0 1', ['Kxf2'], 'The rook came too close and nobody protects it. Take it.', 'Ладья подошла слишком близко, и её никто не защищает. Забери её.'),
       quiz('6k1/5ppp/8/8/7b/8/4PrPP/4K3 w - - 0 1', [A(0, 'Yes, take it', 'Да, забрать'), A(1, 'No, it is protected', 'Нет, она защищена')], 'Now there is a bishop on h4. Can the king take the rook?', 'А теперь на h4 стоит слон. Может ли король забрать ладью?', { ok: ['Right. The bishop guards f2, so the king cannot go there.', 'Верно. Слон держит поле f2, королю туда нельзя.'] }),
     ] },
-    { id: 'value', icon: 'boss', name: ['Boss', 'Босс'], title: ['Boss: who costs more?', 'Босс: кто дороже?'], steps: [
+    { id: 'value', icon: 'boss', name: ['Boss', 'Босс'], title: ['Who costs more?', 'Кто дороже?'], steps: [
       say('q', 'smug', 'Every piece has a price. Pawn 1, knight 3, bishop 3, rook 5, queen 9. The king is priceless.', 'У каждой фигуры есть цена. Пешка 1, конь 3, слон 3, ладья 5, ферзь 9. Король бесценен.'),
       quiz(null, [A(0, 'Good deal', 'Выгодно'), A(1, 'Bad deal', 'Невыгодно')], 'You give a rook and get a bishop. Good deal?', 'Ты отдаёшь ладью и получаешь слона. Выгодно?', { show: ['Rook 5', 'bishop 3'], duo: ['R', 'b'], ok: ['Right: you gave 5 and got 3.', 'Верно: отдал 5, получил 3.'] }),
       move('6k1/5ppp/8/3q4/8/2N3b1/5PPP/6K1 w - - 0 1', ['Nxd5'], 'Two black pieces are hanging. Take the more expensive one.', 'Под боем две чёрные фигуры. Забери ту, что дороже.', { wrong: { hxg3: ['That is only a bishop, 3 points. Look for something bigger.', 'Это всего лишь слон, 3 очка. Есть добыча крупнее.'], fxg3: ['That is only a bishop, 3 points. Look for something bigger.', 'Это всего лишь слон, 3 очка. Есть добыча крупнее.'] } }),
       move('r3k3/pp3ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1', ['Nc7+'], 'Hop can attack the king and the rook with one jump. Find it, then take the rook.', 'Хоп может одним прыжком напасть и на короля, и на ладью. Найди прыжок, потом забери ладью.', { line: ['Kd7', ['Nxa8']], ok: ['That was a fork: one piece, two targets.', 'Это вилка: одна фигура, две цели.'] }),
     ] },
   ] },
-  { id: 2, name: ['Check and mate', 'Шах и мат'], lessons: [
+  { id: 2, name: ['Check and mate', 'Шах и мат'], won: ['You can give checkmate. Try it in a real game.', 'Ты умеешь ставить мат. Попробуй в настоящей партии.'], lessons: [
     { id: 'check', icon: 'k', name: ['Check', 'Шах'], title: ['Check!', 'Шах!'], steps: [
       say('k', 'shock', 'When somebody attacks me, that is called check. You must save me right away.', 'Когда на меня нападают, это называется шах. Меня нужно спасать сразу.'),
       tap('fen:rnbqk1nr/pppp1ppp/8/4p3/1bP5/3P4/PP2PPPP/RNBQKBNR w KQkq - 0 1', ['b4'], 'White is in check. Tap the attacker.', 'Белым шах. Нажми на того, кто напал.', { ok: ['Yes, the bishop hits the king along the diagonal.', 'Да, слон бьёт короля по диагонали.'] }),

@@ -1,4 +1,5 @@
-import { Chess } from '../app/chess.js'; import { LEVELS, CLIPS } from '../app/lessons.js'; import { parse, soloMoves } from '../app/solo.js';
+import { Chess } from '../app/chess.js'; import { LEVELS, CLIPS } from '../app/lessons.js'; import { parse, soloMoves, shortest } from '../app/solo.js';
+import { DAILY } from '../app/puzzles.js'; import { mate, targets, prize, hint } from '../app/coach.js'; import { drills } from '../app/drill.js'; import { merge, chain } from '../app/save.js';
 let bad = 0, n = 0; const fail = (...a) => { bad++; console.log('✗', ...a) };
 function bfs(map, hero, stars) { // минимум ходов
   const foes = Object.keys(map).filter(s => map[s].c === 'b'); let q = [[map, hero, new Set([...stars, ...foes]), 0]], seen = new Set();
@@ -31,4 +32,19 @@ for (const c of CLIPS) if (!LEVELS.some(l => l.lessons.some(x => x.steps.include
 { const t = new Chess('r3k2r/pppp1ppp/8/8/1b6/8/PPP2PPP/R3K2R w KQkq - 0 1'); if (!t.isCheck()) fail('рокировка: шаха нет') }
 { const t = new Chess('k7/8/1K6/8/8/8/8/2Q5 w - - 0 1'); t.move('Qc7'); if (!t.isStalemate()) fail('Qc7 не пат') }
 { const t = new Chess('6k1/5ppp/8/8/7b/8/4PrPP/4K3 w - - 0 1'); if (t.moves().includes('Kxf2')) fail('ладья не защищена') }
+// слова тренера: у каждой задачи дня и у каждого мата из уроков есть понятное объяснение на двух языках
+const fit = (id, x) => { if (!x?.[0] || !x[1] || /undefined|null|NaN/.test(x.join())) fail(id, 'объяснение', x) };
+let tasks = 0; for (const set of DAILY) for (const [id, fen, line, , theme] of set) { const c = new Chess(fen); let hits = [], hero, won; tasks++;
+  line.split(' ').forEach((x, k) => { if (k % 2) { const m = c.moves({ verbose: true }).find(m => m.from + m.to + (m.promotion || '') === x); fit(id, hint(m)); fit(id, hint(m, true)) } const m = c.move({ from: x.slice(0, 2), to: x.slice(2, 4), promotion: x[4] }); if (k === 1) { hits = targets(c, m.to); hero = x[4] || m.piece } won = m.captured });
+  if (theme.startsWith('mate') !== c.isCheckmate()) fail(id, 'тема', theme); fit(id, c.isCheckmate() ? mate(c).text : prize(id, theme, hero, hits, won)) }
+for (const l of LEVELS.flatMap(x => x.lessons)) for (const s of l.steps) if (s.k === 'move') { const c = new Chess(s.fen); if (s.first) c.move(s.first); for (const m of c.moves({ verbose: true })) if (m.san.endsWith('#')) { const d = new Chess(c.fen()); d.move(m.san); fit(l.id, mate(d).text) } }
+// разминка: на год вперёд для любого набора фигур решается ровно за обещанное число ходов
+let warm = 0; for (const K of ['', 'p', 'pr', 'prb', 'prbq', 'prbqn', 'rb', 'n', 'bn']) for (let d = 0; d < 365; d++) { const day = new Date(Date.UTC(2027, 0, 1 + d)).toISOString().slice(0, 10), D = drills(day, [...K]); warm += D.length; if (D.length !== 3) fail(day, K, 'заданий', D.length);
+  for (const s of D) { const foes = Object.keys(s.map).filter(k => s.map[k].c === 'b'), r = shortest(s.map, s.hero, [...s.stars, ...foes]); if (r?.len !== s.max || s.stars.some(x => s.map[x]) || (K && !K.includes(s.who))) fail('разминка', day, K, r?.len, s.max); fit('разминка', s.text) } }
+// прогресс с двух устройств
+const eq = (a, b, t) => { if (JSON.stringify(a) !== JSON.stringify(b)) fail('сохранение', t, JSON.stringify(a), JSON.stringify(b)) }, D0 = '2026-12-30', D1 = '2026-12-31', D2 = '2027-01-01', all3 = [true, true, true];
+eq(chain({ n: 3, last: D1 }, { n: 1, last: D2 }), { n: 4, last: D2 }, 'серии касаются'); eq(chain({ n: 1, last: D2 }, { n: 3, last: D1 }), { n: 4, last: D2 }, 'порядок не важен'); eq(chain({ n: 5, last: D0 }, { n: 1, last: D2 }), { n: 1, last: D2 }, 'пропущен день'); eq(chain({ n: 2, last: D2 }, { n: 4, last: D2 }), { n: 4, last: D2 }, 'одна дата'); eq(chain({ n: 0, last: '' }, { n: 2, last: D1 }), { n: 2, last: D1 }, 'пустое устройство');
+{ const a = { done: { pawn: 3 }, plus: 3, days: {}, warm: { [D1]: { k: 'p', r: all3 } }, streak: { n: 1, last: D1 }, wins: {}, from: 'rook' }, b = { done: { pawn: 1, rook: 2 }, days: { [D0]: all3, [D1]: [true, null, null] }, streak: { n: 2, last: D1 }, wins: { 1: 2 } }, m = merge(a, b, x => ['pawn', 'rook'].indexOf(x));
+  eq([m.done, m.plus, m.streak, m.wins, m.from, Object.keys(m.days)], [{ pawn: 3, rook: 2 }, 7, { n: 2, last: D1 }, { 1: 2 }, 'rook', [D0, D1]], 'сложение'); eq(merge(m, m).plus, 7, 'повтор ничего не добавляет'); eq(merge(m, JSON.parse(JSON.stringify(m))).done, m.done, 'повтор') }
+console.log(`задач дня ${tasks}, заданий разминки ${warm}`);
 console.log(`шагов ${n}, ошибок ${bad}`); process.exit(bad ? 1 : 0);

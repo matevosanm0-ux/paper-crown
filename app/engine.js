@@ -1,4 +1,4 @@
-// Соперник: поиск с отсечением в отдельном потоке. level 0..2
+// Соперник: поиск с отсечением в отдельном потоке. level 0..2 — соперники, 3 — подсказка: думает меньше и без случайности
 import { Chess } from './chess.js';
 const V = { p: 100, n: 310, b: 325, r: 500, q: 900, k: 0 };
 const mid = [0, 6, 14, 22, 22, 14, 6, 0];
@@ -24,12 +24,13 @@ function search(c, d, a, b, ply) {
 }
 export function think(fen, level, rnd = Math.random) {
   const c = new Chess(fen), ms = ord(c.moves({ verbose: true })); if (!ms.length) return null;
-  if (rnd() < [.45, .12, 0][level]) { const caps = ms.filter(m => m.captured), pool = caps.length && rnd() < .5 ? caps : ms; return pool[Math.floor(rnd() * pool.length)].san; }
-  stop = Date.now() + [300, 700, 1600][level]; let best = ms[0].san, order = ms;
-  const noise = new Map(ms.map(m => [m.san, Math.floor(rnd() * (level < 2 ? 30 : 5))])); // разнообразие ходов, целые числа
-  for (let d = 0; d <= [0, 1, 3][level]; d++) { let a = -1e6, cur = null; const got = [];
+  const win = level && ms.find(m => m.san.endsWith('#')); if (win && (level > 1 || rnd() < .88)) return win.san; // мат в один ход виден сразу
+  if (rnd() < [.45, .12, 0, 0][level]) { const caps = ms.filter(m => m.captured), pool = caps.length && rnd() < .5 ? caps : ms; return pool[Math.floor(rnd() * pool.length)].san; }
+  stop = Date.now() + [300, 700, 1600, 900][level]; let best = ms[0].san, order = ms;
+  const noise = new Map(ms.map(m => [m.san, Math.floor(rnd() * [30, 30, 5, 0][level])])); // разнообразие ходов, целые числа
+  for (let d = 0; d <= [0, 1, 3, 3][level]; d++) { let a = -1e6, cur = null; const got = [];
     try { for (const m of order) { const n = noise.get(m.san); c.move(m); let v; try { v = -search(c, d, -1e6, n - a, 1) + n; } finally { c.undo(); } got.push([v, m]); if (v > a) { a = v; cur = m.san; } } } catch (e) { if (e !== 0) throw e; break; }
     best = cur || best; order = got.sort((x, y) => y[0] - x[0]).map(x => x[1]); }
   return best;
 }
-if (typeof self !== 'undefined' && typeof window === 'undefined' && self.postMessage) self.onmessage = e => self.postMessage(think(e.data.fen, e.data.level));
+if (typeof self !== 'undefined' && typeof window === 'undefined' && self.postMessage) self.onmessage = e => self.postMessage([e.data.id, think(e.data.fen, e.data.level)]);

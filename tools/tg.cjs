@@ -1,0 +1,36 @@
+// Запуск внутри Telegram: настоящий набор команд с telegram.org, а вместо самого Telegram его заменитель с общим облаком
+const { chromium } = require('playwright'), fs = require('fs');
+const BASE = process.env.BASE || 'http://localhost:8123/app/', SDK = process.env.SDK; // SDK=файл, чтобы не ходить в сеть
+const user = l => encodeURIComponent(JSON.stringify({ id: 1, first_name: 'Test', language_code: l }));
+const hash = (l, start) => '#tgWebAppData=' + encodeURIComponent(`query_id=1&user=${user(l)}${start ? '&start_param=' + start : ''}&auth_date=1&hash=0`) + '&tgWebAppVersion=8.0&tgWebAppPlatform=ios&tgWebAppThemeParams=' + encodeURIComponent('{"bg_color":"#ffffff"}') + (start ? '&tgWebAppStartParam=' + start : '');
+const day = k => { const d = new Date(); d.setDate(d.getDate() - k); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+(async () => {
+  const b = await chromium.launch(); let bad = 0;
+  // cloud — общее хранилище человека; slow — через сколько оно отвечает; fail — облако недоступно
+  async function phone({ cloud, lang = 'ru', start, saved, slow = 150, fail }) {
+    const c = await b.newContext({ viewport: { width: 390, height: 720 }, locale: 'en-US', hasTouch: true }), p = await c.newPage(); p.errs = []; p.sent = [];
+    p.on('pageerror', e => p.errs.push(e.message)); if (SDK) await c.route('https://telegram.org/**', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(SDK, 'utf8') }));
+    await p.exposeFunction('tgEvent', async (type, raw) => {
+      const d = JSON.parse(raw || 'null') || {}; p.sent.push([type, d]); if (type !== 'web_app_invoke_custom_method') return;
+      await new Promise(f => setTimeout(f, slow)); let result = null, error; if (fail) error = 'TEST'; else if (d.method === 'getStorageValues') result = Object.fromEntries(d.params.keys.map(k => [k, cloud[k] || ''])); else if (d.method === 'saveStorageValue') { cloud[d.params.key] = d.params.value; result = true; }
+      await p.evaluate(x => window.Telegram.WebView.receiveEvent('custom_method_invoked', x), { req_id: d.req_id, ...(error ? { error } : { result }) }).catch(() => {});
+    });
+    await p.addInitScript(s => { window.TelegramWebviewProxy = { postEvent: (t, d) => window.tgEvent(t, d) }; if (s && !localStorage['pip.v1']) localStorage['pip.v1'] = JSON.stringify(s); }, saved);
+    await p.goto(BASE + hash(lang, start)); await p.waitForSelector('.top,.run'); p.back = () => p.evaluate(() => window.Telegram.WebView.receiveEvent('back_button_pressed')); p.store = () => p.evaluate(() => JSON.parse(localStorage['pip.v1'] || '{}')); return p;
+  }
+  const stars = p => p.textContent('.ct[data-a=stars]');
+  const T = {
+    async 'первый запуск'() { const p = await phone({ cloud: {}, lang: 'kk' }), t = await p.textContent('main'), s = p.sent.map(x => x[0]); return [/Начать: /.test(t) && ['web_app_ready', 'web_app_expand', 'web_app_set_header_color', 'web_app_setup_swipe_behavior'].every(x => s.includes(x)), p, [...new Set(s)].join(' ')]; },
+    async 'язык человека'() { const p = await phone({ cloud: {}, lang: 'en' }); return [/Start: /.test(await p.textContent('main')), p]; },
+    async 'ссылка на задачу из ролика'() { const p = await phone({ cloud: {}, start: 'shadow' }); await p.waitForSelector('.shade'); const shown = p.sent.some(([t, d]) => t === 'web_app_setup_back_button' && d.is_visible); await p.back(); await p.waitForSelector('.foe'); return [shown, p]; },
+    async 'раздел «Видео» из профиля'() { const p = await phone({ cloud: {}, start: 'pip' }); return [(await p.$$('.foe')).length === 2, p]; },
+    async 'прогресс переходит на новое устройство'() { const cloud = { pip: JSON.stringify({ done: { pawn: 3, rook: 2 }, plus: 4, days: {}, warm: { [day(1)]: { k: 'p', r: [true, true, true] } }, streak: { n: 2, last: day(1) }, wins: { 0: 1 }, lang: 'en', sound: false, from: '', mode: '' }) }, p = await phone({ cloud }); await p.waitForFunction(() => document.querySelector('.cur')?.dataset.v === 'bishop'); const t = await p.textContent('.cta'); return [(await stars(p)) === '9' && (await p.textContent('.ct[data-a=fire]')) === '2' && /Next: /.test(t), p, t]; },
+    async 'звук до ответа облака не стирает прогресс'() { const cloud = { pip: JSON.stringify({ done: { pawn: 3 }, plus: 0, streak: { n: 1, last: day(1) } }) }, p = await phone({ cloud, slow: 900 }); await p.click('[data-a=sound]'); await p.waitForTimeout(200); const kept = JSON.parse(cloud.pip).done.pawn === 3; await p.waitForSelector('.map [data-v=pawn].done'); await p.waitForTimeout(1100); return [kept && JSON.parse(cloud.pip).done.pawn === 3, p]; },
+    async 'два устройства складываются'() { const cloud = { pip: JSON.stringify({ done: { pawn: 2, rook: 3 }, days: { [day(1)]: [true, false, true] }, streak: { n: 1, last: day(1) }, wins: { 0: 2 } }) }, p = await phone({ cloud, saved: { done: { pawn: 3, bishop: 1 }, plus: 1, days: { [day(0)]: [true, null, null] }, warm: {}, streak: { n: 1, last: day(0) }, wins: { 1: 1 }, lang: 'ru', sound: true } }); await p.waitForFunction(() => document.querySelector('.cur')?.dataset.v === 'queen'); await p.waitForTimeout(400); const s = JSON.parse(cloud.pip); return [s.done.pawn === 3 && s.done.rook === 3 && s.done.bishop === 1 && s.plus === 4 && s.streak.n === 2 && s.wins[0] === 2 && s.wins[1] === 1, p, `${await stars(p)} звёзд, серия ${s.streak.n}`]; },
+    async 'облако недоступно'() { const cloud = { pip: 'x' }, p = await phone({ cloud, fail: true }); await p.click('[data-a=sound]'); await p.waitForTimeout(300); return [cloud.pip === 'x' && (await p.store()).sound === false, p]; },
+    async 'обновление страницы внутри Telegram'() { const p = await phone({ cloud: {}, start: 'shadow' }); await p.waitForSelector('.shade'); await p.back(); await p.click('.tabs [data-v=daily]'); p.sent.length = 0; await p.reload(); await p.waitForSelector('.top'); const on = await p.getAttribute('.tabs [data-v=daily]', 'aria-current'); await p.click('.cta .big'); await p.waitForSelector('.run'); await p.waitForTimeout(100); return [on === 'page' && p.sent.some(([t, d]) => t === 'web_app_setup_back_button' && d.is_visible), p]; },
+    async 'поделиться и ссылки'() { const p = await phone({ cloud: {}, saved: { done: { pawn: 3 }, lang: 'ru', warm: { [day(0)]: { k: 'p', r: [true, true, true] } } } }); await p.click('.tabs [data-v=daily]'); await p.click('[data-a=share]'); await p.click('.tabs [data-v=videos]'); await p.click('[data-a=yt]'); await p.waitForTimeout(100); const l = p.sent.find(x => x[0] === 'web_app_open_tg_link')?.[1].path_full, y = p.sent.find(x => x[0] === 'web_app_open_link')?.[1].url; return [/^\/share\/url\?url=https%3A%2F%2Ft\.me%2FPaperCrownChessBot%3Fstartapp%3Ddaily&text=Paper%20Crown/.test(l) && y === 'https://www.youtube.com/@PaperCrownChess', p, y]; },
+  };
+  await Promise.all(Object.entries(T).map(async ([n, f]) => { try { const [ok, p, t = ''] = await f(); const e = p.errs.join('|'); if (!ok || e) bad++; console.log(ok && !e ? '✓' : '✗', n, t, e); } catch (e) { bad++; console.log('✗', n, e.message.split('\n').slice(0, 3).join(' ')); } }));
+  console.log(bad ? `ошибок: ${bad}` : 'Telegram: всё прошло'); await b.close(); process.exit(bad ? 1 : 0);
+})();
