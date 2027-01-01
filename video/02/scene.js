@@ -63,7 +63,7 @@ function draw(t) {
     + bubble(F6[0], F6[1] - 66, '?', back(seg(t, A.gone + .35, A.gone + .55)) * (1 - seg(t, A.fall - .75, A.fall - .62)), { size: 46, fill: '#4b4788', col: '#fff' }) + dust(G5, t, A.gone) + dust(G5, t, A.poof) + puff(G6[0], G6[1] + 20, seg(t, land - .04, land + .5), 62, 9, '#cfc8ff');
   const m = win(t, A.fall2 + .05, A.reset), big = m > 0 ? txt('CHECKMATE!', 477, 430, 122, { fill: C.sun, k: lerp(.75, 1, back(seg(t, A.fall2 + .05, A.fall2 + .33))), op: m }) : '';
   const qo = seg(t, T.name - .1, T.name + .02) * (1 - seg(t, DUR - .22, DUR - .08)), qk = lerp(.8, 1, back(seg(t, T.name - .1, T.name + .18)));
-  const ask = qo > 0 ? `<g opacity="${qo}">${txt('CAN YOU NAME', 477, 290, 104, { fill: '#fffaf0', k: qk })}${txt('THIS MOVE?', 477, 405, 128, { fill: C.sun, k: qk })}<text x="477" y="487" font-size="52" font-weight="700" fill="#fffaf0" stroke="${C.ink}" stroke-width="12" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">Play it free. Link in profile</text></g>` : '';
+  const ask = qo > 0 ? `<g opacity="${qo}">${txt('CAN YOU NAME', 477, 290, 104, { fill: '#fffaf0', k: qk })}${txt('THIS MOVE?', 477, 405, 128, { fill: C.sun, k: qk })}<text x="477" y="487" font-size="52" font-weight="700" fill="#fffaf0" stroke="${C.ink}" stroke-width="12" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">Play it free. See our profile</text></g>` : '';
   return stage(t, keys(t, CAM), { dim: ramp(t, NIGHT_), fade: .74, units, tiles, under: under + timer + spirit, over }) + big + ask;
 }
 player({

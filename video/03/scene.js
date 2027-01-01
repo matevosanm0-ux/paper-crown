@@ -60,7 +60,7 @@ function draw(t) {
   const eq = (s, a, y, fill, size = 118) => txt(s, 477, y, size, { k: lerp(.8, 1, back(seg(t, a, a + .22))), op: seg(t, a, a + .12) * (1 - seg(t, T.draw - .25, T.draw - .05)), fill });
   const sums = t > T.nocheck - .1 && t < T.draw ? eq('NO MOVES', T.nocheck, 330) + eq('+ NO CHECK', T.nocheck + 1.1, 470) + eq('= STALEMATE', T.stale, 610, C.sun, 108) : '';
   const d0 = T.draw + .2, dr = win(t, d0, T.runs - .35, .2), big = dr > 0 ? txt('DRAW!', 477, 490, 230, { fill: C.sun, k: lerp(.7, 1, back(seg(t, d0, d0 + .28))), op: dr }) : '';
-  const cta = win(t, T.runs + .3, KING.at(-1)[0] + .1, .2), turn = cta > 0 ? `<g opacity="${cta}">${txt('YOUR TURN!', 540, 290, 130, { fill: C.sun })}<text x="540" y="383" font-size="54" font-weight="700" fill="#fffaf0" stroke="${C.ink}" stroke-width="12" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">Play it free. Link in profile</text></g>` : '';
+  const cta = win(t, T.runs + .3, KING.at(-1)[0] + .1, .2), turn = cta > 0 ? `<g opacity="${cta}">${txt('YOUR TURN!', 540, 290, 130, { fill: C.sun })}<text x="540" y="383" font-size="54" font-weight="700" fill="#fffaf0" stroke="${C.ink}" stroke-width="12" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">Play it free. See our profile</text></g>` : '';
   return stage(t, cam, { dim, units, tiles, under, over }) + (if_ ? `<rect width="1080" height="1920" fill="#4a2fa8" opacity="${.12 * win(t, T.if - .1, T.runs - .4, .35)}"/>` : '') + sums + big + turn;
 }
 player({
