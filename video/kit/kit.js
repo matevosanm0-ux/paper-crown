@@ -123,7 +123,7 @@ export function vhs(t) { // помехи и значок перемотки
 
 /* ---------- субтитры и показ ---------- */
 // cap — фразы через |, hide — какие не показывать, потому что они уже крупно на экране
-export function player({ dur, cuts, cap, hide }) {
+export function player({ dur, cuts, cap, hide, capY = 1500 }) {
   const CAP = cap.split('|'); let words = null;
   const caption = t => {
     let n = 0;
@@ -131,7 +131,7 @@ export function player({ dur, cuts, cap, hide }) {
       const w = c.split(' '), a = words[n][1], i0 = n; n += w.length; const next = n < words.length ? words[n][1] : 99, e = Math.min(next, words[n - 1][2] + .45);
       if (t < a - .03 || t >= e - .03) continue; if (hide?.test(c)) return '';
       const k = lerp(.86, 1, back(seg(t, a - .03, a + .11)));
-      return `<g transform="translate(540 1500) scale(${k})"><text y="0" font-size="82" word-spacing="7" font-weight="900" text-anchor="middle" stroke="${C.ink}" stroke-width="20" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">` + w.map((x, i) => { const on = t >= words[i0 + i][1] - .03 && (i === w.length - 1 || t < words[i0 + i + 1][1] - .03); return `<tspan fill="${on ? C.sun : '#fffaf0'}">${x}${i < w.length - 1 ? ' ' : ''}</tspan>`; }).join('') + '</text></g>';
+      return `<g transform="translate(540 ${capY}) scale(${k})"><text y="0" font-size="82" word-spacing="7" font-weight="900" text-anchor="middle" stroke="${C.ink}" stroke-width="20" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">` + w.map((x, i) => { const on = t >= words[i0 + i][1] - .03 && (i === w.length - 1 || t < words[i0 + i + 1][1] - .03); return `<tspan fill="${on ? C.sun : '#fffaf0'}">${x}${i < w.length - 1 ? ' ' : ''}</tspan>`; }).join('') + '</text></g>';
     }
     return '';
   };

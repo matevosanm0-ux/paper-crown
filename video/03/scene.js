@@ -141,6 +141,7 @@ function sRun(t) { // на самом деле он бежит, и погоня 
 }
 const SCENE = { hook: sHook, trap: sTrap, losing: sLosing, king: sKing, bishop: sBishop, pip: sPip, free: sFree, eat: sEat, stuck: sStuck, draw: sDraw, saved: sSaved, run: sRun };
 player({
+  capY: 1518, // чуть ниже обычного, чтобы буквы не касались подставки короля
   dur: CUT.at(-1)[1] + DUR - CUT.at(-1)[2], cuts: CUT.map(([n, a, i, r]) => [a, t => { NOW = t; return SCENE[n](i + (t - a) * r); }]),
   cap: "Take me!|No!|Take me!|No way!|Why won't|this king|take a|free rook?|It's a trap!|You're White.|And you're|losing badly.|Your king|can't move.|Your bishop|can't leave him.|And Pip|is stuck.|Only your rook|is free.|So if|the king|takes it...|Fine!|you have|no moves left.|No moves,|and no check?|That's|stalemate.|A draw!|You were|losing...|and you just|saved the game!|So the king|has to run.|And your rook|never stops.",
   hide: /^(take me|it's a trap|no!|no way|fine|no moves,|and no check|stalemate|a draw)/i,
