@@ -1,6 +1,6 @@
 import { Chess } from '../app/chess.js'; import { LEVELS, CLIPS } from '../app/lessons.js'; import { parse, soloMoves, shortest } from '../app/solo.js';
-import { DAILY } from '../app/puzzles.js'; import { mate, targets, prize, hint } from '../app/coach.js'; import { drills } from '../app/drill.js'; import { merge, chain } from '../app/save.js';
-let bad = 0, n = 0; const fail = (...a) => { bad++; console.log('✗', ...a) };
+import { DAILY } from '../app/puzzles.js'; import { mate, targets, prize, hint, chased } from '../app/coach.js'; import { drills } from '../app/drill.js'; import { merge, chain } from '../app/save.js';
+const ALLID = LEVELS.flatMap(l => l.lessons.map(x => x.id)); let bad = 0, n = 0; const fail = (...a) => { bad++; console.log('✗', ...a) };
 function bfs(map, hero, stars) { // минимум ходов
   const foes = Object.keys(map).filter(s => map[s].c === 'b'); let q = [[map, hero, new Set([...stars, ...foes]), 0]], seen = new Set();
   while (q.length) { const [m, h, left, d] = q.shift(); if (!left.size) return d; if (d > 7) return 99;
@@ -23,7 +23,16 @@ for (const lv of LEVELS) for (const l of lv.lessons) l.steps.forEach((s, i) => {
     if (s.punish) for (const p of ['Q', 'R', 'B']) { const d = new Chess(s.fen); d.move('f8=' + p); try { d.move(s.punish); if (!d.isCheckmate()) fail(id, p, 'не мат') } catch { fail(id, p, 'нет', s.punish, d.moves() + '') } } } });
 // задачи из роликов: адреса разные, позиция та же, что в уроке
 if (new Set(CLIPS.map(c => c.end.to)).size !== CLIPS.length || CLIPS.some(c => !c.title[1] || !c.about[1] || !c.end.h[1] || !c.end.p[1] || !c.end.share[1])) fail('ролики');
-for (const c of CLIPS) if (!LEVELS.some(l => l.lessons.some(x => x.steps.includes(c.steps[0]) && x.end === c.end))) fail(c.id, 'нет такого урока');
+for (const c of CLIPS) if (c.steps[0].k !== 'chase' && !LEVELS.some(l => l.lessons.some(x => x.steps.includes(c.steps[0]) && x.end === c.end))) fail(c.id, 'нет такого урока');
+if (CLIPS.some(c => ALLID.includes(c.id) && !LEVELS.some(l => l.lessons.some(x => x.id === c.id && x.steps.includes(c.steps[0]))))) fail('ролик занял имя урока');
+// погоня: куда бы ни побежал король, верный шах есть всегда, а любое взятие ладьи — пат; подсказки понятные
+for (const s of CLIPS.flatMap(c => c.steps).filter(s => s.k === 'chase')) { for (const x of ['text', 'ok', 'quiet', 'far']) if (!s[x]?.[0] || !s[x][1]) fail('погоня', x);
+  const king = c => c.board().flat().find(p => p?.type === 'k' && p.color === 'b').square, seen = new Set(), q = [s.fen]; let pats = 0; n++;
+  while (q.length) { const f = q.pop(), c = new Chess(f), key = f.split(' ')[0]; if (seen.has(key)) continue; seen.add(key); const k = king(c), to = chased(k), mv = c.moves({ verbose: true }); if (mv.some(m => m.piece !== 'r')) fail('погоня', k, 'ходит не только ладья');
+    for (const t of to) { const m = mv.find(m => m.to === t && m.san.endsWith('+')); if (!m) { fail('погоня', k, 'нет шаха', t); continue } hint(m); c.move(m.san); let run = 0;
+      for (const r of c.moves({ verbose: true })) { c.move(r.san); if (r.captured) { if (r.captured !== 'r' || !c.isStalemate()) fail('погоня', k, t, r.san, 'не пат'); pats++ } else { if (r.piece !== 'k') fail('погоня', k, t, r.san, 'закрылся'); run++; q.push(c.fen()) } c.undo() }
+      if (t === 'b6' && run < 2) fail('погоня', 'a6: королю некуда'); c.undo() } }
+  if (seen.size < 15) fail('погоня', 'мало позиций', seen.size); console.log(`   погоня: позиций ${seen.size}, патов ${pats}`) }
 { const t = new Chess('8/1R4p1/5k1p/5B1P/1p3KPB/5P2/brn5/8 b - - 2 48'); if (t.moves() + '' !== 'g5+') fail('у чёрных не один ход', t.moves() + ''); t.move('g5+'); if (t.moves().length !== 4 || t.moves().filter(m => m.endsWith('#')).length !== 1) fail('ходы белых', t.moves() + '') }
 { const t = new Chess('4k3/8/8/3p4/8/Q7/8/4K3 w - - 0 1'); t.move('Qd6'); if (!t.get('d5')) fail('ферзь снял пешку') }
 { const t = new Chess('4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1'); for (const m of ['d5', 'Ke2', 'Ke7']) t.move(m); if (t.fen().split(' ')[0] !== '8/4k3/8/3pP3/8/8/4K3/8' || t.moves().some(m => m.startsWith('exd'))) fail('тень жива через ход') }

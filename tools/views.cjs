@@ -1,5 +1,5 @@
 // Снимки всех экранов для просмотра глазами: node views.cjs [ru|en] [390x740]. Картинки попадают в tools/shots
-const {open,start,solve,NEXT}=require('./e2e.cjs');const lang=process.argv[2]||'ru',[w,h]=(process.argv[3]||'390x740').split('x').map(Number),pre=`${lang}-${w}-`;
+const {open,start,solve,chase,NEXT}=require('./e2e.cjs');const lang=process.argv[2]||'ru',[w,h]=(process.argv[3]||'390x740').split('x').map(Number),pre=`${lang}-${w}-`;
 const ids='pawn rook bishop queen knight king value check escape mateq mater stale castle passant'.split(' '),all=(n,f=()=>3)=>Object.fromEntries(ids.slice(0,n).map((k,i)=>[k,f(i)])),today=new Date(),d=k=>{const x=new Date(today);x.setDate(x.getDate()-k);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
 const some={done:{pawn:3,rook:2,bishop:3},streak:{n:3,last:d(0)},warm:{[d(1)]:{k:'pr',r:[true,true,true]},[d(2)]:{k:'p',r:[true,true,null]}}};
 const J={
@@ -18,7 +18,11 @@ const J={
  hint:[{...some,game:{lv:0,me:'w',pgn:'1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6'}},'#play',async p=>{await p.click('[data-a=resume]');await p.click('[data-a=hint]');await p.waitForSelector('.sqs .hint')}],
  promo:[{},'#choice',async p=>{await p.click('[data-s=f7]');await p.click('[data-s=f8]');await p.waitForTimeout(100)}],
  videos:[{},'#pip',async()=>{}],
- videos1:[{done:{shadow:3,pip:2}},'#pip',async()=>{}],
+ videos1:[{done:{crazy:3,shadow:3,pip:2}},'#pip',async()=>{}],
+ rook0:[{},'#rook',async p=>{await p.waitForTimeout(200)}],
+ rookFar:[{},'#rook',async p=>{await p.click('[data-s=b7]');await p.click('[data-s=a7]');await p.waitForSelector('[data-a=again]');await p.waitForTimeout(150)}],
+ rookEnd:[{},'#rook',async p=>{await chase(p,undefined,false);await p.waitForTimeout(600)}],
+ rookWin:[{},'#rook',async p=>{await chase(p,undefined,false);await p.click(NEXT);await p.waitForTimeout(900)}],
  shadow:[{},'#shadow',async p=>{await p.waitForSelector('.shade');await p.click('[data-s=h5]');await p.waitForTimeout(450)}],
  end:[{done:all(5)},'',async p=>{await start(p,'king');await solve(p,'king');await p.waitForTimeout(700)}],
 };

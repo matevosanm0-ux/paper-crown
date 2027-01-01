@@ -1,6 +1,6 @@
 // Слова тренера: чем ходить, почему это мат и зачем нужен такой ход. Все тексты — пары [en, ru]
 import { Chess } from './chess.js';
-import { F, sq } from './solo.js?v=3';
+import { F, sq } from './solo.js?v=4';
 //      en, кто, кого, чем, женский род
 const W = {
   p: ['pawn', 'пешка', 'пешку', 'пешкой', 1], n: ['knight', 'конь', 'коня', 'конём', 0], b: ['bishop', 'слон', 'слона', 'слоном', 0],
@@ -53,6 +53,8 @@ export function hint(m, full) {
   if (m.promotion) return [`Pawn to ${m.to}, become a ${W[m.promotion][0]}`, `Пешка на ${m.to}, стань ${W[m.promotion][3]}`];
   return m.captured ? [`${up(A[0])} takes on ${m.to}`, `${up(A[1])} бьёт на ${m.to}`] : [`${up(A[0])} to ${m.to}`, `${up(A[1])} на ${m.to}`];
 }
+// бешеная ладья из ролика: куда ей встать, когда король на клетке k. Спасает только шах вплотную, у остальных ходов ничьей нет
+export const chased = k => ({ a1: ['b1', 'a2'], b1: ['b2'] }[k] || ['b' + k[1]]);
 export const take = (t, to) => (t ? [`Take the ${W[t][0]}`, `Побей ${W[t][2]}`] : [`Go to ${to}`, `Иди на ${to}`]);
 
 // зачем такой ход в партии: c — позиция до хода

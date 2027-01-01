@@ -82,6 +82,7 @@ h1,h2,p{margin:0}h1{font-size:26px;line-height:1.1;font-weight:800}h2{font-size:
 .sqs .dot::after,.sqs .hit::after{content:'';position:absolute;inset:34%;border-radius:50%;background:var(--deep);opacity:.55}.sqs .hit::after{inset:4%;background:none;border:5px solid var(--deep);opacity:.65}
 .sqs .cut::after{content:'';position:absolute;inset:27%;background:linear-gradient(45deg,transparent 41%,#b8263f 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,#b8263f 41% 59%,transparent 59%)}
 .cheer{position:absolute;width:12.5%;height:12.5%;z-index:40;pointer-events:none}.cheer i{position:absolute;inset:38% 41%;border-radius:2px;animation:paper .9s cubic-bezier(.15,.75,.4,1) forwards}@keyframes paper{to{transform:rotate(var(--a)) translateY(calc(var(--d) * 400%)) rotate(var(--r));opacity:0}}
+.say{position:absolute;z-index:45;pointer-events:none;translate:0 calc(-100% - 7px);background:var(--ivory);color:var(--ink);border:2.5px solid var(--ink);border-radius:13px;padding:3px 9px;font-weight:800;font-size:15px;line-height:1.2;white-space:nowrap;transform-origin:var(--t) 100%;animation:say .16s ease-out}.say::after{content:'';position:absolute;left:var(--t);top:100%;margin:-1.5px 0 0 -7.5px;border:6px solid transparent;border-top:8px solid var(--ink);border-bottom:0}.say.b{background:#4b4788;color:#fff}@keyframes say{from{transform:scale(.4)}}
 .star{position:absolute;inset:14%;width:72%;animation:tw 1.6s ease-in-out infinite}@keyframes tw{50%{transform:scale(1.13) rotate(8deg)}}
 .shade{position:absolute;inset:0;width:100%;height:100%;animation:gh .4s ease-out,fl 2.2s ease-in-out .4s infinite}@keyframes gh{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.12)}}@keyframes fl{50%{transform:translateY(-5%)}}
 .pcs{position:absolute;inset:0;pointer-events:none}.p{position:absolute;width:12.5%;height:12.5%;transition:transform .22s cubic-bezier(.3,.9,.4,1.1)}.p .pc{padding:1%}.p.drag,.p.now{transition:none}
@@ -107,6 +108,6 @@ h1,h2,p{margin:0}h1{font-size:26px;line-height:1.1;font-weight:800}h2{font-size:
 <body>
 <div class="side a" id="sa"></div><div class="side b" id="sb"></div>
 <div id="app"><div class="end" style="grid-row:1/-1"><svg width="120" viewBox="26 -6 48 36" aria-hidden="true"><path d="M33 22L29 3l12 9 9-13 9 13 12-9-4 19q-17 6-34 0z" fill="#ffd02e" stroke="#1c1a38" stroke-width="2.6" stroke-linejoin="round"/></svg><h1>Paper Crown</h1></div></div>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

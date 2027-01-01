@@ -1,6 +1,6 @@
 // Доска: нажатие или перетаскивание, фигуры смотрят на выбранную клетку, моргают и пугаются
-import { pieceSVG, ghostSVG } from './pieces.js?v=3';
-import { F } from './solo.js?v=3';
+import { pieceSVG, ghostSVG } from './pieces.js?v=4';
+import { F } from './solo.js?v=4';
 const NAMES = { en: { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king', w: 'white', bl: 'black' }, ru: { p: 'пешка', n: 'конь', b: 'слон', r: 'ладья', q: 'ферзь', k: 'король', w: 'белые', bl: 'чёрные' } };
 const STAR = '<svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l5 11 12 1.5-9 8.3 2.5 12L20 29.6 9.5 35.8l2.5-12-9-8.3L15 14z" fill="#ffd02e" stroke="#1c1a38" stroke-width="2.6" stroke-linejoin="round"/></svg>';
 const GHOST = ghostSVG({}, 'shade');
@@ -59,6 +59,12 @@ export class Board {
     if (calm.matches) return; const [x, y] = this.xy(s), e = document.createElement('div'), C = ['#ffd02e', '#fffaf0', '#e8476a', '#a99cff', '#79d9b0']; e.className = 'cheer'; e.style.left = x * 12.5 + '%'; e.style.top = y * 12.5 + '%';
     e.innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="--a:${Math.round(i * 22.5 + Math.random() * 16)}deg;--d:${(-1.4 - Math.random() * 1.7).toFixed(2)};--r:${Math.round(Math.random() * 540 - 270)}deg;background:${C[i % 5]}"></i>`).join(''); this.el.append(e); setTimeout(() => e.remove(), 950);
   }
+  // реплика над фигурой: одно облачко на всю доску, живёт секунду
+  say(s, text, dark) {
+    this.hush(); const [x, y] = this.xy(s), e = document.createElement('div'); e.className = 'say' + (dark ? ' b' : ''); e.setAttribute('aria-hidden', 'true'); e.textContent = text; e.style.top = y * 12.5 + '%'; this.el.append(e);
+    const w = this.el.clientWidth, c = (x + .5) * w / 8, l = Math.max(2, Math.min(w - e.offsetWidth - 2, c - e.offsetWidth / 2)); e.style.left = l + 'px'; e.style.setProperty('--t', c - l + 'px'); setTimeout(() => e.remove(), 1100);
+  }
+  hush() { for (const e of this.el.querySelectorAll('.say')) e.remove(); }
   mark(m) { this.marks = m; this.draw(); }
   select(s) { this.sel = s; this.look = s; this.draw(); for (const k in this.pcs) this.paint(k); }
   tap(s) {

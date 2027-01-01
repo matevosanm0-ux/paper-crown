@@ -6,6 +6,7 @@
 // move    — сделать ход в позиции fen: goal 'mate' | 'check' | 'any' | список ходов; line — ответы соперника
 //           first — ход соперника, который доска показывает сама перед твоим
 //           в quiz и move: hero — где стоит Пип в короне, shade — клетка с тенью пешки
+// chase   — погоня бешеной ладьи: n шахов подряд, потом король сдаётся и берёт ладью
 const say = (who, mood, en, ru, x = {}) => ({ k: 'say', who, mood, text: [en, ru], ...x });
 const collect = (pos, hero, stars, max, en, ru, x = {}) => ({ k: 'collect', pos, hero, stars, max, text: [en, ru], ...x });
 const tap = (pos, targets, en, ru, x = {}) => ({ k: 'tap', pos, targets, text: [en, ru], ...x });
@@ -136,6 +137,14 @@ export const LEVELS = [
 ];
 // новые сверху; end.to — короткий адрес задачи в ссылке ?startapp=
 export const CLIPS = [
+  { id: 'crazy', icon: 'r', n: 3, title: ['The crazy rook', 'Бешеная ладья'], about: ['White is losing. One rook can save the game.', 'Белые проигрывают. Спасти партию может одна ладья.'],
+    steps: [{ k: 'chase', hero: 'h4', n: 6, cheer: ['A draw!', 'Ничья!'], fen: '8/1R2b3/6p1/3p3p/k5pP/8/4r3/2r3BK w - - 12 66',
+      text: ['You are White and you are losing. Only your rook can move. Keep checking the king, or Black wins!', 'Ты за белых и проигрываешь. Ходить может только ладья. Шахуй каждым ходом, не дай королю уйти!'],
+      ok: ['He took the rook, and White has no moves. No check either, so it is stalemate. The game is saved!', 'Король съел ладью, и ходить белым нечем. Шаха тоже нет, значит это пат. Партия спасена!'],
+      quiet: ['That was not a check. The king can rest now, and Black will win. Check him on every move.', 'Это был не шах. Король передохнул, и чёрные победят. Шахуй каждым ходом.'],
+      far: ['He got away. Stand right beside him, on his row: if he takes you, it is a draw, so he must run.', 'Король ушёл. Вставай вплотную, в его ряду: если он тебя съест, будет ничья, вот он и убегает.'] }],
+    end: { who: 'r', h: ['You saved a lost game', 'Проигранная партия спасена'], p: ['Chess players call this trick the crazy rook. The position is from a real game. Want to learn more tricks like this?', 'Шахматисты называют такую ладью бешеной. Позиция из настоящей игры. Хочешь узнать ещё такие приёмы?'], to: 'rook',
+      share: ['White is losing, but one crazy rook can save the game. Can you keep the king running?', 'Белые проигрывают, но одна бешеная ладья может спасти партию. Сможешь загонять короля?'] } },
   { id: 'shadow', icon: 'gh', n: 2, title: ['The shadow', 'Тень пешки'], about: ['This move looks illegal. But it is checkmate.', 'Кажется, что так ходить нельзя. Но это мат.'], steps: [SHADOW.step], end: SHADOW.end },
   { ...CHOICE, n: 1, about: ['One step to the crown. But a queen loses the game.', 'До короны один шаг. Но ферзь проигрывает партию.'] },
 ];

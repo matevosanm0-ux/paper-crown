@@ -1,11 +1,11 @@
 import { Chess } from './chess.js';
-import { pieceSVG, ghostSVG } from './pieces.js?v=3';
-import { parse, soloMoves, shortest } from './solo.js?v=3';
-import { Board } from './board.js?v=3';
-import { LEVELS, CLIPS, SOON } from './lessons.js?v=3';
-import { mate, targets, prize, hint, take, why } from './coach.js?v=3';
-import { drills } from './drill.js?v=3';
-import { merge, solved, dayStars } from './save.js?v=3';
+import { pieceSVG, ghostSVG } from './pieces.js?v=4';
+import { parse, soloMoves, shortest } from './solo.js?v=4';
+import { Board } from './board.js?v=4';
+import { LEVELS, CLIPS, SOON } from './lessons.js?v=4';
+import { mate, targets, prize, hint, take, why, chased } from './coach.js?v=4';
+import { drills } from './drill.js?v=4';
+import { merge, solved, dayStars } from './save.js?v=4';
 import { DAILY } from './puzzles.js';
 
 /* ---------- данные и язык ---------- */
@@ -41,8 +41,8 @@ const bump = () => { if (S.streak.last !== day()) { S.streak = { n: streak() + 1
 
 /* ---------- звук и вибрация ---------- */
 let ac; const tone = (f, t, d, type = 'triangle', g = .16, to) => { const o = ac.createOscillator(), v = ac.createGain(), n = ac.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, n); if (to) o.frequency.exponentialRampToValueAtTime(to, n + d); v.gain.setValueAtTime(g, n); v.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(v).connect(ac.destination); o.start(n); o.stop(n + d); };
-const SND = { move: () => { tone(260, 0, .07, 'triangle', .3, 150); tone(900, 0, .025, 'square', .04); }, take: () => { tone(200, 0, .12, 'sawtooth', .12, 70); tone(520, .02, .06, 'triangle', .2, 200); }, star: () => { tone(880, 0, .12); tone(1320, .07, .18); }, good: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .07, .22)), bad: () => { tone(220, 0, .18, 'triangle', .2, 160); tone(165, .14, .28, 'triangle', .2, 110); }, win: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * .09, .4, 'triangle', .18)), shade: () => { tone(587, 0, .7, 'sine', .16); tone(1175, .09, .5, 'sine', .05); } };
-const HAP = { move: ['impact', 'light'], take: ['impact', 'medium'], star: ['impact', 'light'], good: ['notification', 'success'], bad: ['notification', 'error'], win: ['notification', 'success'], shade: ['impact', 'soft'] };
+const SND = { move: () => { tone(260, 0, .07, 'triangle', .3, 150); tone(900, 0, .025, 'square', .04); }, take: () => { tone(200, 0, .12, 'sawtooth', .12, 70); tone(520, .02, .06, 'triangle', .2, 200); }, star: () => { tone(880, 0, .12); tone(1320, .07, .18); }, good: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .07, .22)), bad: () => { tone(220, 0, .18, 'triangle', .2, 160); tone(165, .14, .28, 'triangle', .2, 110); }, win: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * .09, .4, 'triangle', .18)), shade: () => { tone(587, 0, .7, 'sine', .16); tone(1175, .09, .5, 'sine', .05); }, check: () => { tone(260, 0, .07, 'triangle', .3, 150); tone(784, .03, .1, 'triangle', .14); tone(1175, .1, .14, 'triangle', .14); } };
+const HAP = { move: ['impact', 'light'], take: ['impact', 'medium'], star: ['impact', 'light'], good: ['notification', 'success'], bad: ['notification', 'error'], win: ['notification', 'success'], shade: ['impact', 'soft'], check: ['impact', 'medium'] };
 function snd(k) { try { const [a, b] = HAP[k]; tg()?.HapticFeedback?.[a + 'Occurred'](b); } catch {} if (!S.sound || navigator.userActivation?.hasBeenActive === false) return; try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); SND[k](); } catch {} }
 
 /* ---------- мелочи ---------- */
@@ -129,7 +129,7 @@ function lesson(l, from) {
 }
 function finish(l, st, miss, crown) {
   const nx = nextLesson(), E = l.end, more = !S.done[nx.id], zero = !S.done.pawn; snd('win'); acts = { next: () => lesson(nx), map: () => go('path'), tab: v => go(v), again: () => lesson(l), share: () => share(T(E.share), E.to) };
-  const hero = crown ? PIP('joy') : l.id === 'pip' ? pieceSVG('n', 'w', { mood: 'joy', crown: true }) : who(E || l.icon === 'boss' ? 'p' : l.icon, 'joy');
+  const hero = crown ? PIP('joy') : l.id === 'pip' ? pieceSVG('n', 'w', { mood: 'joy', crown: true }) : who(E?.who || (E || l.icon === 'boss' ? 'p' : l.icon), 'joy');
   app.innerHTML = `<div class="end" style="grid-row:1/-1">${st === 3 || crown ? rain() : ''}${hero}<div><div class="stars">${[0, 1, 2].map(i => `<span class="${i < st ? '' : 'off'}">${ico.star}</span>`).join('')}</div><p class="why">${miss ? `${T([`Mistakes: ${miss}. Make none to get three stars.`, `Ошибок: ${miss}. Без ошибок дают три звезды.`])} <button class="ln" data-a="again">${T(['Play again', 'Пройти ещё раз'])}</button>` : T(['Not a single mistake!', 'Ни одной ошибки!'])}</p></div>
   <h1>${crown ? T([`Level ${l.lv.id} complete!`, `Уровень ${l.lv.id} пройден!`]) : E ? T(E.h) : T(['Lesson complete', 'Урок пройден'])}</h1><p>${crown ? T(l.lv.won) : E ? T(E.p) : `${T(l.title).replace(/[!?]$/, '')}. ${T(['Day streak:', 'Дней подряд:'])} ${streak()}`}</p>
   <div>${more ? `<button class="big" data-a="next">${E && zero ? T(['Learn from zero', 'Учиться с нуля']) : `${u('go')}: ${T(nx.title)}`}</button>` : `<button class="big" data-a="tab" data-v="daily">${u('tasks')}</button>`}${E ? `<button class="soft" data-a="share">${u('share')}</button>` : ''}<button class="soft" data-a="map">${u('map')}</button></div></div>`;
@@ -152,13 +152,13 @@ function run({ steps, exit, done, at }) {
   const calm = () => { const b = $('[data-a=hint]', ui.foot); if (b) b.textContent = u('hint'); };
   function good(txt, p, sq) {
     const s = steps[i], plus = s.res?.(!miss && !helped); snd('good'); if (B) { B.locked = true; if (sq) B.cheer(sq); } if (p) says.p = p; ui.bar.style.width = ((i + 1) / steps.length) * 100 + '%';
-    note(T(PRAISE[(i + miss) % PRAISE.length]) + (plus ? ` <span>+1 ${ico.star}</span>` : ''), 'yes', 'joy', txt || says.t); only('next', s.go ? s.go() : u('next'));
+    note(T(s.cheer || PRAISE[(i + miss) % PRAISE.length]) + (plus ? ` <span>+1 ${ico.star}</span>` : ''), 'yes', 'joy', txt || says.t); only('next', s.go ? s.go() : u('next'));
   }
   function wrong(txt, again) { note(T(['Oh no', 'Ой']), 'er', 'sad', txt); only('again', u('rewind')); acts.again = again; }
 
   function step() {
     const s = steps[i]; B = null; acts = { ...com }; if (at) { at.i = i; at.miss = miss; }
-    ({ say: doSay, collect: doCollect, tap: doTap, quiz: doQuiz, move: doMove, line: doLine })[s.k](s);
+    ({ say: doSay, collect: doCollect, tap: doTap, quiz: doQuiz, move: doMove, line: doLine, chase: doChase })[s.k](s);
   }
   function doSay(s) { frame(`<div class="scene" style="grid-row:2/4"><div class="bub">${esc(T(s.text))}</div><div class="floor">${who(s.who, s.mood)}</div></div><div class="foot" style="background:var(--deep)"><button class="big" data-a="next">${u('next')}</button></div>`); if (i) snd('star'); }
 
@@ -220,6 +220,30 @@ function run({ steps, exit, done, at }) {
     const hintOn = () => hintBtn(() => { const m = c.moves({ verbose: true }).find(fits), full = B.marks[m.from] === 'hint'; B.mark(full ? { [m.from]: 'hint', [m.to]: 'hint' } : { [m.from]: 'hint' }); note(T(hint(m, full)), 'tip', 'smile'); return !full; });
     reset(); hintOn();
   }
+  // погоня: ладья шахует вплотную, король каждый раз убегает сам, а после s.n шахов сдаётся и берёт ладью
+  const CRY = [['Take me!', 'Съешь меня!'], ['Come on!', 'Ну давай!'], ["I'm free!", 'Я бесплатная!'], ['One bite!', 'Ну кусочек!'], ['Please!', 'Ну пожалуйста!'], ['Take me!', 'Съешь меня!']];
+  const NAY = [['No!', 'Нет!'], ['No way!', 'Ни за что!'], ['Go away!', 'Отстань!'], ['Not hungry!', 'Я не голоден!'], ['Help!', 'Помогите!']];
+  function doChase(s) {
+    const c = new Chess(s.fen), cap = () => T([`Checks: ${n} of ${s.n}`, `Шахов: ${n} из ${s.n}`]); let n = 0;
+    stage(s, 'r', 'worry', cap());
+    B = new Board($('#bd'), { lang: S.lang, legal: x => c.moves({ square: x, verbose: true }).map(m => m.to), onMove: act });
+    const set = () => { const m = bmap(c); for (const k in m) if (m[k].c === 'w') m[k].o = { mood: 'worry', crown: k === s.hero }; B.set(m); B.mark({}); B.locked = false; };
+    const hintOn = () => hintBtn(() => { const to = chased(kingOf(c, 'b')), m = c.moves({ verbose: true }).find(m => to.includes(m.to)), full = B.marks[m.from] === 'hint'; B.mark(full ? { [m.from]: 'hint', [m.to]: 'hint' } : { [m.from]: 'hint' }); note(T(hint(m, full)), 'tip', 'smile'); return !full; });
+    async function act(f, t, drag) {
+      const k = kingOf(c, 'b'), ok = chased(k).includes(t), m = c.move({ from: f, to: t }), b = B; b.locked = true; calm(); b.hush(); snd(ok ? 'check' : m.captured ? 'take' : 'move'); await b.play(f, t, { instant: drag });
+      let all = c.moves({ verbose: true }); const run = all.filter(x => !x.captured);
+      if (!ok) { const far = c.isCheck(); err(); if (far) { await wait(250); const r = c.move((run.find(x => x.piece === 'k') || run[0]).san); await b.play(r.from, r.to); b.mood(r.to, { mood: 'joy' }); }
+        return wrong(T(far ? s.far : s.quiet), () => { if (far) c.undo(); c.undo(); hintOn(); note(cap(), '', 'worry'); set(); }); }
+      n++; b.mood(t, { mood: 'beg', open: true }); b.mood(k, { mood: 'shock' }); b.say(t, T(CRY[(n - 1) % CRY.length])); note(cap(), 'yes', 'beg'); ui.bar.style.width = ((i + n / (s.n + 1)) / steps.length) * 100 + '%'; await wait(800);
+      // в угол a8 он бежит только под конец, а на a6 под конец не бежит: там ладью защищает слон, и взять её нельзя
+      const eat = all.filter(x => x.captured === 'r'), last = n >= s.n || !run.length, way = run.filter(x => (n < s.n - 1 ? x.to !== 'a8' : x.to !== 'a6')), r = last ? eat.find(x => x.piece === 'k') || eat[0] : way[Math.floor(Math.random() * way.length)];
+      if (!b.el.isConnected) return; b.mood(t, { open: false }); b.say(k, T(last ? ['Fine!', 'Ну ладно!'] : NAY[(n - 1) % NAY.length]), true); await wait(last ? 750 : 250); if (!b.el.isConnected) return;
+      c.move(r.san); snd(last ? 'take' : 'move'); await b.play(r.from, r.to); if (!last) { b.mood(t, { mood: 'worry' }); b.locked = false; return; }
+      b.mood(r.to, { mood: 'shock' }); const safe = Object.keys(b.map).filter(x => b.map[x].c === 'w'); b.mark({ [r.to]: 'last', ...Object.fromEntries(safe.map(x => [x, 'ok'])) }); for (const x of safe) b.mood(x, { mood: 'joy' });
+      good(T(s.ok), 'r', s.hero);
+    }
+    set(); hintOn();
+  }
   // задача из реальной партии: первый ход делает соперник
   function doLine(s) {
     const [id, fen, line, , theme] = s.pz, mv = line.split(' '); let c = new Chess(fen), k = 0, hits = null, hero; const me = c.turn() === 'w' ? 'b' : 'w';
@@ -280,7 +304,7 @@ const SAY = {
 const pick = a => T(a[Math.floor(Math.random() * a.length)]);
 let side = 'w', worker, asked = 0;
 // у каждого вопроса свой номер: если после «Подсказки» сразу сходить, ответ на старый вопрос не примут за ход соперника
-function ask(fen, level) { const id = ++asked; return new Promise((res, rej) => { try { worker ??= new Worker('engine.js?v=3', { type: 'module' }); const w = worker, on = e => { if (e.data[0] === id) { w.removeEventListener('message', on); res(e.data[1]); } }; w.addEventListener('message', on); w.addEventListener('error', rej, { once: true }); w.postMessage({ id, fen, level }); } catch (e) { rej(e); } }).catch(async () => { worker = null; await wait(60); return (await import('./engine.js?v=3')).think(fen, level); }); }
+function ask(fen, level) { const id = ++asked; return new Promise((res, rej) => { try { worker ??= new Worker('engine.js?v=4', { type: 'module' }); const w = worker, on = e => { if (e.data[0] === id) { w.removeEventListener('message', on); res(e.data[1]); } }; w.addEventListener('message', on); w.addEventListener('error', rej, { once: true }); w.postMessage({ id, fen, level }); } catch (e) { rej(e); } }).catch(async () => { worker = null; await wait(60); return (await import('./engine.js?v=4')).think(fen, level); }); }
 function play() {
   shell(`<main class="pg"><h1>${T(['Who are we playing?', 'С кем сыграем?'])}</h1><div class="seg" role="group">${['w', 'b'].map(c => `<button data-a="side" data-v="${c}" aria-pressed="${side === c}">${u(c === 'w' ? 'white' : 'black')}</button>`).join('')}</div>${S.game ? `<button class="big" data-a="resume">${T(['Continue against', 'Продолжить партию:'])} ${T(FOES[S.game.lv].name)}</button>` : ''}${FOES.map((f, i) => `<button class="foe" data-a="foe" data-v="${i}">${pieceSVG(f.t, 'b', { mood: S.wins[i] ? 'sad' : 'smug' })}<span><h2>${T(f.name)}</h2><small>${T(f.about)}</small>${S.wins[i] ? `<small>${T(['Your wins:', 'Твоих побед:'])} ${S.wins[i]}</small>` : ''}</span></button>`).join('')}${known().length < 5 ? `<button class="soft" data-a="tab" data-v="path">${T(['Learn how the pieces move first', 'Сначала узнать, как ходят фигуры'])}</button>` : ''}</main>`, { side: v => { side = v; play(); }, foe: v => game(+v, side), resume: () => game(S.game.lv, S.game.me, S.game.pgn) });
 }
@@ -320,12 +344,12 @@ const promo = (b, cb, pip) => { const e = document.createElement('div'); e.class
 
 /* ---------- задачи из роликов ---------- */
 function videos() {
-  shell(`<main class="pg"><h1>${T(['From the videos', 'Из роликов'])}</h1><p>${T(['Saw it in a video? Make the winning move yourself.', 'Видел в ролике? Сделай победный ход сам.'])}</p>${CLIPS.map((c, i) => { const n = S.done[c.id], fresh = !i && !n; return `<button class="foe${fresh ? ' new' : ''}" data-a="clip" data-v="${i}">${c.icon === 'gh' ? ghostSVG({ light: !fresh, mood: n && 'joy' }) : PIP(n ? 'joy' : 'worry')}<span>${fresh ? `<b class="tag">${T(['New', 'Новое'])}</b>` : ''}<h2>${T(c.title)}</h2><small>${T(c.about)}</small>${n ? `<em>${ico.star.repeat(n)}</em>` : ''}</span></button>`; }).join('')}<p>${T(['New videos come out here:', 'Новые ролики выходят здесь:'])}</p><div class="row"><button class="soft" data-a="yt">YouTube</button><button class="soft" data-a="tt">TikTok</button></div></main>`,
+  shell(`<main class="pg"><h1>${T(['From the videos', 'Из роликов'])}</h1><p>${T(['Saw it in a video? Now try it yourself.', 'Видел в ролике? Теперь попробуй сам.'])}</p>${CLIPS.map((c, i) => { const n = S.done[c.id], fresh = !i && !n; return `<button class="foe${fresh ? ' new' : ''}" data-a="clip" data-v="${i}">${c.icon === 'gh' ? ghostSVG({ light: !fresh, mood: n && 'joy' }) : c.icon === 'r' ? pieceSVG('r', 'w', { mood: n ? 'joy' : 'beg' }) : PIP(n ? 'joy' : 'worry')}<span>${fresh ? `<b class="tag">${T(['New', 'Новое'])}</b>` : ''}<h2>${T(c.title)}</h2><small>${T(c.about)}</small>${n ? `<em>${ico.star.repeat(n)}</em>` : ''}</span></button>`; }).join('')}<p>${T(['New videos come out here:', 'Новые ролики выходят здесь:'])}</p><div class="row"><button class="soft" data-a="yt">YouTube</button><button class="soft" data-a="tt">TikTok</button></div></main>`,
     { clip: i => lesson(CLIPS[i]), yt: () => openUrl('https://www.youtube.com/@PaperCrownChess'), tt: () => openUrl('https://www.tiktok.com/@papercrownchess') });
 }
 
 /* ---------- запуск ---------- */
-// адреса: #path, #daily, #play, #videos; #pip стоит в профилях каналов и ведёт на «Видео»; #shadow и #choice открывают саму задачу
+// адреса: #path, #daily, #play, #videos; #pip стоит в профилях каналов и ведёт на «Видео»; #rook, #shadow и #choice открывают саму задачу
 const page = h => (h === 'pip' ? 'videos' : ['path', 'daily', 'play', 'videos'].includes(h) ? h : null), clip = h => CLIPS.find(c => c.end.to === h);
 async function boot(kept) {
   sides(); let start = location.hash.slice(1); const own = page(start) || clip(start), kin = () => { try { return sessionStorage.getItem('__telegram__initParams'); } catch {} };

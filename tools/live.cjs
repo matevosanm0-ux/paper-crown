@@ -1,5 +1,5 @@
 // Проверка живого сайта после выпуска: разделы, уроки, задачи из роликов, задачи дня и партия
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'), { chase } = require('./e2e.cjs');
 const BASE = process.env.BASE || 'https://matevosanm0-ux.github.io/paper-crown/', NEXT = '.foot.ok [data-a=next]';
 (async () => {
   const b = await chromium.launch(); let bad = 0;
@@ -14,7 +14,8 @@ const BASE = process.env.BASE || 'https://matevosanm0-ux.github.io/paper-crown/'
   await Promise.all([
     one('', 'первый урок', async (p, sq) => { await p.click('.cta .big'); await p.click('[data-a=next]'); await sq('e4'); await p.waitForSelector(NEXT); return !(await p.$('.bub.er')); }),
     one('#daily', 'разминка дня', async p => { await p.click('.cta .big'); for (let k = 0; k < 5 && !(await p.$(NEXT)); k++) { await p.click('[data-a=hint]'); await p.click('.sqs .hint'); await p.waitForTimeout(400); } await p.waitForSelector(NEXT); return /2 из 3/.test(await p.textContent(NEXT)); }),
-    one('#pip', 'раздел «Видео»', async p => (await p.$$('.foe')).length === 2),
+    one('#pip', 'раздел «Видео»', async p => (await p.$$('.foe')).length === 3),
+    one('#rook', 'задача «Бешеная ладья»', async p => { const r = await chase(p); return r.way.length === 6 && /пат/.test(await p.textContent('.bub')); }),
     one('#shadow', 'задача «Тень пешки»', async (p, sq) => { await p.waitForSelector('.shade'); await sq('h5', 'g6'); await p.waitForSelector(NEXT); return /мат/i.test(await p.textContent('.bub')); }),
     one('#choice', 'задача «Выбор Пипа»', async (p, sq) => { await sq('f7', 'f8'); await p.click('[data-p=n]'); await p.waitForSelector(NEXT); return !!(await p.$('.sqs .cut')); }),
     one('#play', 'партия и подсказка', async (p, sq) => { await p.click('[data-a=foe][data-v="0"]'); await p.waitForSelector('.p'); await sq('e2', 'e4'); await p.waitForFunction(() => { const l = [...document.querySelectorAll('.sqs .last')].map(x => x.dataset.s); return l.length === 2 && !l.includes('e4'); }, null, { timeout: 9000 }); await p.waitForTimeout(400); await p.click('[data-a=hint]'); await p.waitForSelector('.sqs .hint', { timeout: 9000 }); return true; }),

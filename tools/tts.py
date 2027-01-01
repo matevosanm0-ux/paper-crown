@@ -1,6 +1,9 @@
 import json,base64,subprocess,sys,urllib.request,wave
 txt,voice,out,model=sys.argv[1:5]
-body={"contents":[{"parts":[{"text":txt}]}],"generationConfig":{"responseModalities":["AUDIO"],"speechConfig":{"voiceConfig":{"prebuiltVoiceConfig":{"voiceName":voice}}}}}
+one=lambda v:{"prebuiltVoiceConfig":{"voiceName":v}}
+# голос: Charon, а для разговора двоих «Rook=Puck,King=Algenib», тогда в тексте строки вида «Rook: Take me!»
+cfg={"multiSpeakerVoiceConfig":{"speakerVoiceConfigs":[{"speaker":q.split('=')[0],"voiceConfig":one(q.split('=')[1])} for q in voice.split(',')]}} if '=' in voice else {"voiceConfig":one(voice)}
+body={"contents":[{"parts":[{"text":txt}]}],"generationConfig":{"responseModalities":["AUDIO"],"speechConfig":cfg}}
 r=subprocess.run(['curl','-sS','-m','110','-X','POST',f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent','-H','x-goog-api-key: dummy','-H','Content-Type: application/json','-d',json.dumps(body)],capture_output=True,text=True)
 d=json.loads(r.stdout)
 try: p=d['candidates'][0]['content']['parts'][0]['inlineData']
