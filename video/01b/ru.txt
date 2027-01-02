@@ -1,0 +1,12 @@
+This pawn is one step away from becoming a queen.|Этой пешке один шаг до ферзя.
+But if he does it...|Но если она его сделает...
+he loses the game.|...партия проиграна.
+Because this rook slides right next to his king.|Потому что эта ладья встаёт рядом с её королём.
+And the king has nowhere to run.|И королю некуда бежать.
+Checkmate.|Мат.
+But a pawn can become something else.|Но пешка может стать и другой фигурой.
+A rook.|Ладьёй.
+A bishop.|Слоном.
+Or a knight.|Или конём.
+One of them wins... right now.|Одна из них побеждает прямо сейчас.
+What should Pip become?|Кем стать Пипу?

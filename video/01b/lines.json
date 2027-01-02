@@ -1,0 +1,209 @@
+{
+"dur": 33.6,
+"lines": [
+{
+"id": "step",
+"who": "narrator",
+"text": "This pawn is one step away",
+"file": "n_raw.wav",
+"cut": [
+0.23,
+2.92
+],
+"at": 0.15,
+"tempo": 1
+},
+{
+"id": "queen",
+"who": "narrator",
+"text": "from becoming a queen.",
+"file": "n_raw.wav",
+"cut": [
+3.41,
+5.46
+],
+"at": 2.95,
+"tempo": 1
+},
+{
+"id": "if",
+"who": "narrator",
+"text": "But if he does it...",
+"file": "n_raw.wav",
+"cut": [
+6.35,
+7.28
+],
+"at": 5.5,
+"tempo": 1
+},
+{
+"id": "loses",
+"who": "narrator",
+"text": "he loses the game.",
+"file": "n_raw.wav",
+"cut": [
+7.97,
+9.28
+],
+"at": 8.05,
+"tempo": 1
+},
+{
+"id": "rook",
+"who": "narrator",
+"text": "Because this rook",
+"file": "n_raw.wav",
+"cut": [
+50.42,
+51.72
+],
+"at": 10.4,
+"tempo": 1
+},
+{
+"id": "slide",
+"who": "narrator",
+"text": "slides right next to his king.",
+"file": "n_raw.wav",
+"cut": [
+51.99,
+54.1
+],
+"at": 12.1,
+"tempo": 0.94
+},
+{
+"id": "king",
+"who": "narrator",
+"text": "And the king",
+"file": "n_raw.wav",
+"cut": [
+45.96,
+46.7
+],
+"at": 15.3,
+"tempo": 1
+},
+{
+"id": "run",
+"who": "narrator",
+"text": "has nowhere to run.",
+"file": "n_raw.wav",
+"cut": [
+47.23,
+48.4
+],
+"at": 16.15,
+"tempo": 0.94
+},
+{
+"id": "mate",
+"who": "narrator",
+"text": "Checkmate.",
+"file": "n_raw.wav",
+"cut": [
+49.35,
+50.05
+],
+"at": 18.0,
+"tempo": 1
+},
+{
+"id": "but",
+"who": "narrator",
+"text": "But",
+"file": "n_raw.wav",
+"cut": [
+26.42,
+26.9
+],
+"at": 20.9,
+"tempo": 1
+},
+{
+"id": "else",
+"who": "narrator",
+"text": "a pawn can become something else.",
+"file": "n_raw.wav",
+"cut": [
+27.38,
+29.74
+],
+"at": 21.45,
+"tempo": 1
+},
+{
+"id": "r",
+"who": "narrator",
+"text": "A rook.",
+"file": "n_raw.wav",
+"cut": [
+30.49,
+31.22
+],
+"at": 24.0,
+"tempo": 1
+},
+{
+"id": "b",
+"who": "narrator",
+"text": "A bishop.",
+"file": "n_raw.wav",
+"cut": [
+32.1,
+32.76
+],
+"at": 25.2,
+"tempo": 1
+},
+{
+"id": "n",
+"who": "narrator",
+"text": "Or a knight.",
+"file": "n_raw.wav",
+"cut": [
+33.65,
+34.52
+],
+"at": 26.25,
+"tempo": 1
+},
+{
+"id": "wins",
+"who": "narrator",
+"text": "One of them wins...",
+"file": "n_raw.wav",
+"cut": [
+35.37,
+37.2
+],
+"at": 27.75,
+"tempo": 1
+},
+{
+"id": "now",
+"who": "narrator",
+"text": "right now.",
+"file": "n_raw.wav",
+"cut": [
+37.48,
+38.32
+],
+"at": 29.85,
+"tempo": 1
+},
+{
+"id": "what",
+"who": "narrator",
+"text": "What should Pip become?",
+"file": "n_raw.wav",
+"cut": [
+39.14,
+40.1
+],
+"at": 31.35,
+"tempo": 1
+}
+]
+}
