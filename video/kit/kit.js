@@ -49,7 +49,19 @@ export function puff(x, y, k, r = 60, n = 10, fill = '#fffaf0') { // облак�
   return big.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${p[2] + w}" fill="${C.ink}"/>`).join('') + big.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="${fill}"/>`).join('');
 }
 const mark = (d, c) => (x, y, s, k = 1, rot = 0) => k <= 0 ? '' : `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s * k})"><path d="${d}" fill="none" stroke="${C.ink}" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-export const tick = mark('M-46 4 L-12 38 L50 -34', '#4fd69c');
+export const tick = mark('M-46 4 L-12 38 L50 -34', '#4fd69c'), cross = mark('M-36 -36 L36 36 M36 -36 L-36 36', '#ff5d6c');
+// дуга прыжка от a к b, изгиб к точке c; k — насколько прочерчена
+export function arc(a, c, b, k, op = 1, fill = C.sun) {
+  if (k <= 0 || op <= 0) return ''; const P = u => [0, 1].map(i => (1 - u) ** 2 * a[i] + 2 * u * (1 - u) * c[i] + u * u * b[i]), n = 20, L = [...Array(n + 1)].map((_, i) => P(k * i / n)), e = L[n], q = P(Math.max(0, k - .08)), r = Math.atan2(e[1] - q[1], e[0] - q[0]) * 180 / PI;
+  const d = 'M' + L.slice(0, n).map(p => p.map(v => v.toFixed(1)).join(' ')).join('L'), head = `<path transform="translate(${e[0]} ${e[1]}) rotate(${r})" d="M-25 -19 L9 0 L-25 19Z"`, w = (c, v) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${v}" stroke-linecap="round"/>`;
+  return `<g opacity="${op}">${w(C.ink, 21)}${head} fill="${C.ink}" stroke="${C.ink}" stroke-width="10" stroke-linejoin="round"/>${w(fill, 11)}${head} fill="${fill}"/></g>`;
+}
+// клетка превращается в кирпичную стену: кирпичи ложатся снизу вверх; k от 0 до 1
+export function bricks(s, k, op = 1, c = '#7f77d8') {
+  if (k <= 0 || op <= 0) return ''; const [x, y] = at(s), X = x - 62.5, Y = y - 62.5; let g = `<clipPath id="wall-${s}"><rect x="${X}" y="${Y}" width="125.5" height="125.5"/></clipPath><g clip-path="url(#wall-${s})" opacity="${op}">`;
+  for (let r = 3; r >= 0; r--) for (let i = 0; i < 3; i++) { const a = back(cl((k * 1.6 - (3 - r) * .28 - i * .09) / .42)), bx = X + i * 62.5 - (r % 2 ? 31 : 0) + 31.2, by = Y + r * 31.3 + 15.6; if (a > 0) g += `<rect x="${-28.6 * a}" y="${-13.2 * a}" width="${57.2 * a}" height="${26.4 * a}" rx="5" fill="${c}" transform="translate(${bx} ${by})"/>`; }
+  return g + '</g>';
+}
 // реплика в облачке: x,y — кончик хвостика над головой, dx — сдвиг облачка вбок
 export function bubble(x, y, s, k, o = {}) {
   if (k <= 0) return ''; const { size = 33, dx = 0, rot = 0, fill = '#fffaf0', col = C.ink } = o, w = s.length * size * .68 + 30, h = size * 1.5, cy = -26 - h / 2;
@@ -110,6 +122,7 @@ export function player({ dur, draw, cap, tt, capX = 500, capW = 850, capY = 1500
     return `<g opacity="${op}">` + c.rows.map((r, j) => `<text x="${capX}" y="${capY - (c.rows.length - 1 - j) * LH}" font-size="${c.fs}" word-spacing="5" font-weight="900" text-anchor="middle" stroke="${C.ink}" stroke-width="16" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">` + r.map((x, i) => `<tspan fill="${c.w[j][i] === now ? C.sun : '#fffaf0'}">${x}${i < r.length - 1 ? ' ' : ''}</tspan>`).join('') + '</text>').join('') + '</g>';
   }).join('');
   window.DUR = dur; window.TTW = tt;
-  window.render = t => { document.getElementById('v').innerHTML = defs + table() + draw(t) + `<rect width="${W}" height="${H}" fill="url(#gV)"/><rect y="1300" width="${W}" height="620" fill="url(#gC)"/>` + caption(t); };
+  // draw отдаёт картинку или [картинка, надписи, тень]: надписи ложатся поверх затемнения краёв и остаются яркими, тень от 0 до 1 — тёмная полоса под субтитрами
+  window.render = t => { const [pic, top = '', shade = 1] = [draw(t)].flat(); document.getElementById('v').innerHTML = defs + table() + pic + `<rect width="${W}" height="${H}" fill="url(#gV)"/><rect y="1300" width="${W}" height="620" fill="url(#gC)"${shade < 1 ? ` opacity="${shade}"` : ''}/>` + top + caption(t); };
   window.ready = (async () => { await document.fonts.load('900 40px "Rubik Variable"'); await document.fonts.ready; return true; })();
 }

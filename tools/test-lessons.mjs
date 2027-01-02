@@ -5,7 +5,8 @@ function bfs(map, hero, stars) { // минимум ходов
   const foes = Object.keys(map).filter(s => map[s].c === 'b'); let q = [[map, hero, new Set([...stars, ...foes]), 0]], seen = new Set();
   while (q.length) { const [m, h, left, d] = q.shift(); if (!left.size) return d; if (d > 7) return 99;
     for (const t of soloMoves(m, h)) { const L = new Set(left); L.delete(t); const k = t + [...L].sort(); if (seen.has(k)) continue; seen.add(k); const mm = { ...m }; mm[t] = m[h]; delete mm[h]; q.push([mm, t, L, d + 1]) } } return 99 }
-for (const lv of LEVELS) for (const l of lv.lessons) l.steps.forEach((s, i) => { n++; const id = `${l.id}#${i} ${s.k}`;
+const OWN = CLIPS.filter(c => c.steps[0].k !== 'chase' && !LEVELS.some(l => l.lessons.some(x => x.steps.includes(c.steps[0])))); // задачи из роликов, которых нет в уроках
+for (const lv of [...LEVELS, { lessons: OWN }]) for (const l of lv.lessons) l.steps.forEach((s, i) => { n++; const id = `${l.id}#${i} ${s.k}`;
   if (!s.text?.[0] || !s.text?.[1]) fail(id, 'нет текста');
   if (s.k === 'collect') { const b = bfs(parse(s.pos), s.hero, s.stars); if (b !== s.max) fail(id, 'минимум', b, 'заявлено', s.max) }
   if (s.k === 'tap' && s.from && !s.show) { const m = parse(s.pos), mv = soloMoves(m, s.from), foes = Object.keys(m).filter(x => m[x].c === 'b'); let want = foes.length ? mv.filter(x => m[x]) : mv;
@@ -14,16 +15,18 @@ for (const lv of LEVELS) for (const l of lv.lessons) l.steps.forEach((s, i) => {
   if (s.k === 'quiz') { if (s.opts.filter(o => o.ok).length !== 1) fail(id, 'ответов'); if (s.fen) new Chess(s.fen) }
   if (s.hero && s.fen) { const p = new Chess(s.fen).get(s.hero); if (p?.type !== 'p' || p.color !== 'w') fail(id, 'нет Пипа на', s.hero) }
   if (s.shade && new Chess(s.fen).get(s.shade)) fail(id, 'клетка тени занята');
-  for (const x of [s.ok, ...Object.values(s.wrong || {})]) if (x && !(x[0] && x[1])) fail(id, 'нет перевода');
+  for (const x of [s.ok, ...Object.values(s.wrong || {}), ...(s.then ? [s.then.cap, s.then.text, ...Object.values(s.then.wrong)] : [])]) if (x && !(x[0] && x[1])) fail(id, 'нет перевода');
   if (s.k === 'move') { let c = new Chess(s.fen); if (s.first) { const r = c.move(s.first); if (r.san !== s.first) fail(id, 'запись хода', r.san); if (!c.moves({ verbose: true }).some(m => m.isEnPassant())) fail(id, 'тени нет') } const mv = c.moves({ verbose: true });
     const good = mv.filter(m => s.goal === 'mate' ? m.san.endsWith('#') : s.goal === 'check' ? /[+#]$/.test(m.san) : s.goal === 'any' ? true : s.goal.includes(m.san));
     if (!good.length) fail(id, 'нет решения', mv.map(m => m.san).join(' ')); console.log('  ', id, String(s.goal).padEnd(10), good.map(m => m.san).join(' '));
     for (const w in s.wrong || {}) if (w !== '*' && !mv.some(m => m.san === w)) fail(id, 'нет хода', w);
+    if (s.then) { const d = new Chess(s.fen); d.move(good[0].san); if (d.moves().length !== 1 || d.moves()[0] !== s.line[0]) fail(id, 'ответ не единственный', d.moves() + ''); d.move(s.line[0]); const m2 = d.moves();
+      if (m2.filter(m => m.endsWith('#')) + '' !== s.line[1] + '') fail(id, 'второй ход', m2 + ''); for (const w in s.then.wrong) if (w !== '*' && !m2.includes(w)) fail(id, 'нет хода', w); d.move(s.line[1][0]); if (mate(d).cut.length) fail(id, 'королю есть куда идти') }
     if (s.line) { c.move(good[0].san); for (const x of s.line) { const san = Array.isArray(x) ? x[0] : x; try { c.move(san) } catch { fail(id, 'линия', san, c.moves() + '') } } }
     if (s.punish) for (const p of ['Q', 'R', 'B']) { const d = new Chess(s.fen); d.move('f8=' + p); try { d.move(s.punish); if (!d.isCheckmate()) fail(id, p, 'не мат') } catch { fail(id, p, 'нет', s.punish, d.moves() + '') } } } });
 // задачи из роликов: адреса разные, позиция та же, что в уроке
 if (new Set(CLIPS.map(c => c.end.to)).size !== CLIPS.length || CLIPS.some(c => !c.title[1] || !c.about[1] || !c.end.h[1] || !c.end.p[1] || !c.end.share[1])) fail('ролики');
-for (const c of CLIPS) if (c.steps[0].k !== 'chase' && !LEVELS.some(l => l.lessons.some(x => x.steps.includes(c.steps[0]) && x.end === c.end))) fail(c.id, 'нет такого урока');
+for (const c of CLIPS) if (c.steps[0].k !== 'chase' && !OWN.includes(c) && !LEVELS.some(l => l.lessons.some(x => x.steps.includes(c.steps[0]) && x.end === c.end))) fail(c.id, 'конец не тот, что в уроке');
 if (CLIPS.some(c => ALLID.includes(c.id) && !LEVELS.some(l => l.lessons.some(x => x.id === c.id && x.steps.includes(c.steps[0]))))) fail('ролик занял имя урока');
 // погоня: куда бы ни побежал король, верный шах есть всегда, а любое взятие ладьи — пат; подсказки понятные
 for (const s of CLIPS.flatMap(c => c.steps).filter(s => s.k === 'chase')) { for (const x of ['text', 'ok', 'quiet', 'far']) if (!s[x]?.[0] || !s[x][1]) fail('погоня', x);
@@ -46,7 +49,7 @@ const fit = (id, x) => { if (!x?.[0] || !x[1] || /undefined|null|NaN/.test(x.joi
 let tasks = 0; for (const set of DAILY) for (const [id, fen, line, , theme] of set) { const c = new Chess(fen); let hits = [], hero, won; tasks++;
   line.split(' ').forEach((x, k) => { if (k % 2) { const m = c.moves({ verbose: true }).find(m => m.from + m.to + (m.promotion || '') === x); fit(id, hint(m)); fit(id, hint(m, true)) } const m = c.move({ from: x.slice(0, 2), to: x.slice(2, 4), promotion: x[4] }); if (k === 1) { hits = targets(c, m.to); hero = x[4] || m.piece } won = m.captured });
   if (theme.startsWith('mate') !== c.isCheckmate()) fail(id, 'тема', theme); fit(id, c.isCheckmate() ? mate(c).text : prize(id, theme, hero, hits, won)) }
-for (const l of LEVELS.flatMap(x => x.lessons)) for (const s of l.steps) if (s.k === 'move') { const c = new Chess(s.fen); if (s.first) c.move(s.first); for (const m of c.moves({ verbose: true })) if (m.san.endsWith('#')) { const d = new Chess(c.fen()); d.move(m.san); fit(l.id, mate(d).text) } }
+for (const l of [...LEVELS.flatMap(x => x.lessons), ...OWN]) for (const s of l.steps) if (s.k === 'move') { const c = new Chess(s.fen); if (s.first) c.move(s.first); for (const m of c.moves({ verbose: true })) if (m.san.endsWith('#')) { const d = new Chess(c.fen()); d.move(m.san); fit(l.id, mate(d).text) } }
 // разминка: на год вперёд для любого набора фигур решается ровно за обещанное число ходов
 let warm = 0; for (const K of ['', 'p', 'pr', 'prb', 'prbq', 'prbqn', 'rb', 'n', 'bn']) for (let d = 0; d < 365; d++) { const day = new Date(Date.UTC(2027, 0, 1 + d)).toISOString().slice(0, 10), D = drills(day, [...K]); warm += D.length; if (D.length !== 3) fail(day, K, 'заданий', D.length);
   for (const s of D) { const foes = Object.keys(s.map).filter(k => s.map[k].c === 'b'), r = shortest(s.map, s.hero, [...s.stars, ...foes]); if (r?.len !== s.max || s.stars.some(x => s.map[x]) || (K && !K.includes(s.who))) fail('разминка', day, K, r?.len, s.max); fit('разминка', s.text) } }

@@ -1,6 +1,6 @@
 // Разминка дня для тех, кто ещё учит фигуры: собрать звёзды и чужие фигуры ровно за L ходов.
 // Задания придумывает программа, но от одного и того же дня они у всех одинаковые
-import { F, sq, soloMoves, shortest } from './solo.js?v=4';
+import { F, sq, soloMoves, shortest } from './solo.js?v=5';
 const hash = s => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
 const dice = a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const TEXT = {

@@ -1,0 +1,19 @@
+{"dur": 39.0, "lines": [
+{"id": "give", "who": "narrator", "text": "Would you give away your only queen...", "file": "n_raw.wav", "cut": [0.3, 2.71], "at": 0.15, "tempo": 1},
+{"id": "two", "who": "narrator", "text": "when he has two?", "file": "n_raw.wav", "cut": [3.01, 4.03], "at": 2.85, "tempo": 1},
+{"id": "trust", "who": "queen", "text": "Trust me.", "file": "c_raw.wav", "cut": [0.3, 1.29], "at": 4.6, "tempo": 1},
+{"id": "look", "who": "narrator", "text": "Look at his king.", "file": "n_raw.wav", "cut": [4.33, 5.06], "at": 6.8, "tempo": 1},
+{"id": "wall", "who": "narrator", "text": "His own pawns are like a wall.", "file": "n_raw.wav", "cut": [5.36, 7.35], "at": 8.45, "tempo": 1},
+{"id": "empty", "who": "narrator", "text": "There's only one empty square.", "file": "n_raw.wav", "cut": [7.65, 9.48], "at": 11.3, "tempo": 1},
+{"id": "goes", "who": "narrator", "text": "So your queen goes right there.", "file": "n_raw.wav", "cut": [9.78, 11.5], "at": 13.9, "tempo": 1},
+{"id": "check", "who": "narrator", "text": "Check!", "file": "n_raw.wav", "cut": [11.8, 12.14], "at": 16.05, "tempo": 1},
+{"id": "cant", "who": "narrator", "text": "He can't take her.", "file": "n_raw.wav", "cut": [12.44, 13.46], "at": 17.45, "tempo": 1},
+{"id": "guard", "who": "narrator", "text": "Your knight is guarding her.", "file": "n_raw.wav", "cut": [13.76, 14.99], "at": 19.1, "tempo": 1},
+{"id": "rook", "who": "narrator", "text": "So his rook has to do it.", "file": "n_raw.wav", "cut": [15.29, 17.12], "at": 21.45, "tempo": 1},
+{"id": "locked", "who": "narrator", "text": "Now his own army has locked him in.", "file": "n_raw.wav", "cut": [17.42, 19.86], "at": 24.85, "tempo": 1},
+{"id": "jump", "who": "narrator", "text": "And only one piece can jump over walls.", "file": "n_raw.wav", "cut": [20.16, 23.2], "at": 28.3, "tempo": 1},
+{"id": "which", "who": "narrator", "text": "Which jump wins the game?", "file": "n_raw.wav", "cut": [23.5, 25.19], "at": 32.2, "tempo": 1},
+{"id": "a", "who": "narrator", "text": "Is it A...", "file": "n_raw.wav", "cut": [25.49, 26.11], "at": 34.35, "tempo": 1},
+{"id": "b", "who": "narrator", "text": "B...", "file": "n_raw.wav", "cut": [26.41, 26.73], "at": 35.3, "tempo": 1},
+{"id": "c", "who": "narrator", "text": "or C?", "file": "n_raw.wav", "cut": [27.03, 27.49], "at": 36.0, "tempo": 1}
+]}

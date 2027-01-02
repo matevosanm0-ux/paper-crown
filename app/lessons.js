@@ -135,8 +135,16 @@ export const LEVELS = [
     CHOICE,
   ] },
 ];
-// новые сверху; end.to — короткий адрес задачи в ссылке ?startapp=
+// новые сверху; end.to — короткий адрес задачи в ссылке ?startapp=; from — день выхода ролика: до него карточки в разделе «Видео» нет, а прямая ссылка работает
 export const CLIPS = [
+  { id: 'locked', icon: 'q', n: 4, from: '2027-01-05', title: ['Give away the queen', 'Отдай ферзя'], about: ['He has two queens. You have one, and you win by giving her away.', 'У соперника два ферзя. У тебя один, и победить можно, только отдав его.'],
+    steps: [move('5r1k/6pp/p5nN/3QP3/q2P4/6P1/1b5P/2q2NK1 w - - 0 42', ['Qg8+'], 'There is only one empty square next to his king. Put your queen there. Then your knight will finish the game.', 'Рядом с королём только одна пустая клетка. Поставь туда ферзя. А потом партию закончит конь.', { hero: 'd4',
+      wrong: { '*': ['He has two queens, so now he wins. Rewind and put your queen right next to the king.', 'У него два ферзя, и теперь побеждает он. Отмотай назад и поставь ферзя вплотную к королю.'] },
+      line: ['Rxg8', ['Nf7#']], then: { cap: ['Now the knight: checkmate', 'Теперь конь: поставь мат'], text: ['His own pieces have locked the king in. Which jump gives check?', 'Свои же фигуры заперли короля. Какой прыжок объявит ему шах?'],
+        wrong: { Nxg8: ['You took the rook, but the king is free again, and two queens win. Find the jump with check.', 'Ладья съедена, но король снова на свободе, и два ферзя победят. Найди прыжок с шахом.'], '*': ['No check, so Black has time to win. The king is locked in: find the jump that hits him now.', 'Это не шах, и чёрные успеют победить. Король заперт: найди прыжок, который бьёт по нему сразу.'] } },
+      ok: ['Checkmate! His own pieces block every way out. He has two queens, you have none, and the win is yours.', 'Мат! Все пути королю закрыли свои же фигуры. У него два ферзя, у тебя ни одного, а победа твоя.'] })],
+    end: { who: 'q', h: ['The king is locked in', 'Король заперт'], p: ['Chess players call this a smothered mate. The position is from a real game. Want to learn more tricks like this?', 'Шахматисты называют это спёртым матом. Позиция из настоящей игры. Хочешь узнать ещё такие приёмы?'], to: 'queen',
+      share: ['He has two queens, you have one. And you win by giving her away! Can you find how?', 'У него два ферзя, у тебя один. И победить можно, только отдав его! Найдёшь как?'] } },
   { id: 'crazy', icon: 'r', n: 3, title: ['The crazy rook', 'Бешеная ладья'], about: ['White is losing. One rook can save the game.', 'Белые проигрывают. Спасти партию может одна ладья.'],
     steps: [{ k: 'chase', hero: 'h4', n: 6, cheer: ['A draw!', 'Ничья!'], fen: '8/1R2b3/6p1/3p3p/k5pP/8/4r3/2r3BK w - - 12 66',
       text: ['You are White and you are losing. Only your rook can move. Keep checking the king, or Black wins!', 'Ты за белых и проигрываешь. Ходить может только ладья. Шахуй каждым ходом, не дай королю уйти!'],

@@ -1,0 +1,17 @@
+Would you give away your only queen...|Отдашь своего единственного ферзя...
+when he has two?|...когда у него их два?
+Trust me.|Доверься мне.
+Look at his king.|Посмотри на его короля.
+His own pawns are like a wall.|Его же пешки стоят вокруг, как стена.
+There's only one empty square.|Пустая клетка только одна.
+So your queen goes right there.|И твой ферзь встаёт прямо туда.
+Check!|Шах!
+He can't take her.|Король не может его съесть.
+Your knight is guarding her.|Ферзя защищает твой конь.
+So his rook has to do it.|Приходится есть ладьёй.
+Now his own army has locked him in.|И теперь своя же армия заперла короля.
+And only one piece can jump over walls.|Через стены прыгает только одна фигура.
+Which jump wins the game?|Какой прыжок выигрывает партию?
+Is it A...|A...
+B...|B...
+or C?|...или C?

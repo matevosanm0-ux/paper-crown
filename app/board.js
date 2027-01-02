@@ -1,6 +1,6 @@
 // Доска: нажатие или перетаскивание, фигуры смотрят на выбранную клетку, моргают и пугаются
-import { pieceSVG, ghostSVG } from './pieces.js?v=4';
-import { F } from './solo.js?v=4';
+import { pieceSVG, ghostSVG } from './pieces.js?v=5';
+import { F } from './solo.js?v=5';
 const NAMES = { en: { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king', w: 'white', bl: 'black' }, ru: { p: 'пешка', n: 'конь', b: 'слон', r: 'ладья', q: 'ферзь', k: 'король', w: 'белые', bl: 'чёрные' } };
 const STAR = '<svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l5 11 12 1.5-9 8.3 2.5 12L20 29.6 9.5 35.8l2.5-12-9-8.3L15 14z" fill="#ffd02e" stroke="#1c1a38" stroke-width="2.6" stroke-linejoin="round"/></svg>';
 const GHOST = ghostSVG({}, 'shade');

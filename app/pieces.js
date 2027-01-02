@@ -1,5 +1,5 @@
 // Персонажи-фигуры. Один рисунок для приложения и роликов.
-// piece('p','w',{mood,look:[x,y],crown,blink,open}) -> содержимое SVG в поле 100x100; open — рот открыт, пока фигура говорит
+// piece('p','w',{mood,look:[x,y],crown,blink,open}) -> содержимое SVG в поле 100x100; open — рот открыт, пока фигура говорит; wink — подмигивает
 const INK = '#1c1a38';
 const SKIN = {
   w: { a: '#fffaf0', b: '#f3dcc0', hi: '#ffffff', cheek: '#ff9f8f', line: INK, trim: '#ffd02e' },
@@ -7,14 +7,14 @@ const SKIN = {
 };
 let uid = 0;
 
-function eyes(cx, cy, gap, s, mood, look, c, blink) {
+function eyes(cx, cy, gap, s, mood, look, c, blink, wink) {
   const L = cx - gap, R = cx + gap, k = c.line, [lx, ly] = look;
   const arc = (x, up) => `<path d="M${x - 5 * s} ${cy + (up ? 2 : -2) * s} Q${x} ${cy + (up ? -6 : 6) * s} ${x + 5 * s} ${cy + (up ? 2 : -2) * s}" fill="none" stroke="${c === SKIN.b ? '#fff' : k}" stroke-width="${3 * s}" stroke-linecap="round"/>`;
   if (mood === 'joy') return arc(L, 1) + arc(R, 1);
   if (blink || mood === 'sleep') return arc(L, 0) + arc(R, 0);
   const beg = mood === 'beg', big = mood === 'shock' ? 1.22 : beg ? 1.3 : 1, rx = 5.4 * s * big, ry = 6.8 * s * big, p = (mood === 'shock' ? 2.1 : beg ? 5 : 3.5) * s;
   const one = x => `<ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" stroke="${k}" stroke-width="${1.8 * s}"/><circle cx="${x + lx * 2 * s}" cy="${cy + ly * 2.6 * s}" r="${p}" fill="${k}"/><circle cx="${x + lx * 2 * s + 1.1 * s}" cy="${cy + ly * 2.6 * s - 1.3 * s}" r="${p * .36}" fill="#fff"/>` + (beg ? `<circle cx="${x + lx * 2 * s - 1.7 * s}" cy="${cy + ly * 2.6 * s + 2 * s}" r="${1.1 * s}" fill="#fff"/>` : '');
-  let o = one(L) + one(R);
+  let o = one(L) + (wink ? arc(R, 1) : one(R));
   const brow = (x, a, b) => `<path d="M${x - 5.5 * s} ${cy - (9.5 + a) * s} L${x + 5.5 * s} ${cy - (9.5 + b) * s}" stroke="${k}" stroke-width="${3 * s}" stroke-linecap="round"/>`;
   if (mood === 'angry' || mood === 'smug') o += brow(L, 1, -3) + brow(R, -3, 1);
   if (mood === 'sad' || mood === 'worry') o += brow(L, -1.5, 2) + brow(R, 2, -1.5);
@@ -36,7 +36,7 @@ function mouth(cx, cy, s, mood, c) {
 }
 const face = (cx, cy, gap, s, o, c) =>
   `<ellipse cx="${cx - gap - 5 * s}" cy="${cy + 8 * s}" rx="${3.6 * s}" ry="${2.3 * s}" fill="${c.cheek}" opacity=".75"/><ellipse cx="${cx + gap + 5 * s}" cy="${cy + 8 * s}" rx="${3.6 * s}" ry="${2.3 * s}" fill="${c.cheek}" opacity=".75"/>` +
-  eyes(cx, cy, gap, s, o.mood, o.look, c, o.blink) + mouth(cx, cy + 10.5 * s, s, o.open ? 'talk' : o.mood, c);
+  eyes(cx, cy, gap, s, o.mood, o.look, c, o.blink, o.wink) + mouth(cx, cy + 10.5 * s, s, o.open ? 'talk' : o.mood, c);
 
 // форма: основной цвет, тень справа внутри формы, контур
 function form(d, c, w = 3.4) {
