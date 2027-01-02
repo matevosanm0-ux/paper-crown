@@ -1,11 +1,11 @@
 import { Chess } from '../app/chess.js'; import { LEVELS, CLIPS } from '../app/lessons.js'; import { parse, soloMoves, shortest } from '../app/solo.js';
-import { DAILY } from '../app/puzzles.js'; import { mate, targets, prize, hint, chased } from '../app/coach.js'; import { drills } from '../app/drill.js'; import { merge, chain } from '../app/save.js';
+import { DAILY } from '../app/puzzles.js'; import { mate, targets, prize, hint, chased, meal } from '../app/coach.js'; import { drills } from '../app/drill.js'; import { merge, chain } from '../app/save.js';
 const ALLID = LEVELS.flatMap(l => l.lessons.map(x => x.id)); let bad = 0, n = 0; const fail = (...a) => { bad++; console.log('✗', ...a) };
 function bfs(map, hero, stars) { // минимум ходов
   const foes = Object.keys(map).filter(s => map[s].c === 'b'); let q = [[map, hero, new Set([...stars, ...foes]), 0]], seen = new Set();
   while (q.length) { const [m, h, left, d] = q.shift(); if (!left.size) return d; if (d > 7) return 99;
     for (const t of soloMoves(m, h)) { const L = new Set(left); L.delete(t); const k = t + [...L].sort(); if (seen.has(k)) continue; seen.add(k); const mm = { ...m }; mm[t] = m[h]; delete mm[h]; q.push([mm, t, L, d + 1]) } } return 99 }
-const OWN = CLIPS.filter(c => c.steps[0].k !== 'chase' && !LEVELS.some(l => l.lessons.some(x => x.steps.includes(c.steps[0])))); // задачи из роликов, которых нет в уроках
+const GAME = c => ['chase', 'feast'].includes(c.steps[0].k), OWN = CLIPS.filter(c => !GAME(c) && !LEVELS.some(l => l.lessons.some(x => x.steps.includes(c.steps[0])))); // задачи из роликов, которых нет в уроках
 for (const lv of [...LEVELS, { lessons: OWN }]) for (const l of lv.lessons) l.steps.forEach((s, i) => { n++; const id = `${l.id}#${i} ${s.k}`;
   if (!s.text?.[0] || !s.text?.[1]) fail(id, 'нет текста');
   if (s.k === 'collect') { const b = bfs(parse(s.pos), s.hero, s.stars); if (b !== s.max) fail(id, 'минимум', b, 'заявлено', s.max) }
@@ -26,7 +26,7 @@ for (const lv of [...LEVELS, { lessons: OWN }]) for (const l of lv.lessons) l.st
     if (s.punish) for (const p of ['Q', 'R', 'B']) { const d = new Chess(s.fen); d.move('f8=' + p); try { d.move(s.punish); if (!d.isCheckmate()) fail(id, p, 'не мат') } catch { fail(id, p, 'нет', s.punish, d.moves() + '') } } } });
 // задачи из роликов: адреса разные, позиция та же, что в уроке
 if (new Set(CLIPS.map(c => c.end.to)).size !== CLIPS.length || CLIPS.some(c => !c.title[1] || !c.about[1] || !c.end.h[1] || !c.end.p[1] || !c.end.share[1])) fail('ролики');
-for (const c of CLIPS) if (c.steps[0].k !== 'chase' && !OWN.includes(c) && !LEVELS.some(l => l.lessons.some(x => x.steps.includes(c.steps[0]) && x.end === c.end))) fail(c.id, 'конец не тот, что в уроке');
+for (const c of CLIPS) if (!GAME(c) && !OWN.includes(c) && !LEVELS.some(l => l.lessons.some(x => x.steps.includes(c.steps[0]) && x.end === c.end))) fail(c.id, 'конец не тот, что в уроке');
 if (CLIPS.some(c => ALLID.includes(c.id) && !LEVELS.some(l => l.lessons.some(x => x.id === c.id && x.steps.includes(c.steps[0]))))) fail('ролик занял имя урока');
 // погоня: куда бы ни побежал король, верный шах есть всегда, а любое взятие ладьи — пат; подсказки понятные
 for (const s of CLIPS.flatMap(c => c.steps).filter(s => s.k === 'chase')) { for (const x of ['text', 'ok', 'quiet', 'far']) if (!s[x]?.[0] || !s[x][1]) fail('погоня', x);
@@ -36,6 +36,15 @@ for (const s of CLIPS.flatMap(c => c.steps).filter(s => s.k === 'chase')) { for 
       for (const r of c.moves({ verbose: true })) { c.move(r.san); if (r.captured) { if (r.captured !== 'r' || !c.isStalemate()) fail('погоня', k, t, r.san, 'не пат'); pats++ } else { if (r.piece !== 'k') fail('погоня', k, t, r.san, 'закрылся'); run++; q.push(c.fen()) } c.undo() }
       if (t === 'b6' && run < 2) fail('погоня', 'a6: королю некуда'); c.undo() } }
   if (seen.size < 15) fail('погоня', 'мало позиций', seen.size); console.log(`   погоня: позиций ${seen.size}, патов ${pats}`) }
+// голодная ладья: после любого шаха, где ладью не бьют, у чёрных один ответ королём; подсказка из любой позиции ведёт к десерту и съедает всё, что ещё можно
+for (const s of CLIPS.flatMap(c => c.steps).filter(s => s.k === 'feast')) { n++; for (const x of [s.text, s.ok, s.best, s.quiet, s.lost, s.early, ...Object.values(s.tips).flat()]) if (!x?.[0] || !x[1]) fail('обед', 'текст', x);
+  const king = c => c.board().flat().find(p => p?.type === 'k' && p.color === 'b').square, seen = new Map(), q = [[s.fen, s.from]], ends = new Set(); let lost = 0, quiet = 0; if (new Chess(s.fen).get(s.from)?.type !== 'r') fail('обед', 'ладьи нет на', s.from);
+  while (q.length) { const [f, r] = q.pop(), c = new Chess(f), key = f.split(' ')[0]; if (seen.has(key)) continue; seen.set(key, [f, r]);
+    for (const m of c.moves({ square: r, verbose: true })) { c.move(m.san); const all = c.moves({ verbose: true }), bite = all.filter(x => x.captured && x.to === m.to); if (m.captured === 'q') ends.add(key); else if (!c.isCheck()) quiet++; else if (bite.length) lost++; else if (all.length !== 1 || all[0].piece !== 'k' || all[0].captured) fail('обед', key, m.san, 'ответов', all.map(x => x.san) + ''); else { c.move(all[0].san); q.push([c.fen(), m.to]); c.undo() } c.undo() } }
+  const most = new Set(); for (const [f, r0] of seen.values()) { const c = new Chess(f); let r = r0, k = 0, food = ['g7', 'f7', 'b7', 'a7'].filter(x => c.get(x)?.color === 'b').length, ate = 0, over = false;
+    for (; k < 12 && !over; k++) { const to = meal(c, r), m = c.moves({ square: r, verbose: true }).find(m => m.to === to); if (!m) { fail('обед', f, 'подсказка', r, to); break } hint(m, true); c.move(m.san); r = to; if (m.captured) ate++; over = m.captured === 'q'; if (over) break; const a = c.moves({ verbose: true }); if (!c.isCheck() || a.length !== 1) { fail('обед', f, 'плохая подсказка', m.san); break } c.move(a[0].san) }
+    if (!over || ate !== food + 1) fail('обед', f, 'подсказки съели', ate, 'из', food + 1); if (f === s.fen) most.add(ate) }
+  if (seen.size < 30 || !ends.size || ![...most].every(x => x === s.real + 1)) fail('обед', 'позиций', seen.size, 'лучший', [...most] + ''); console.log(`   обед: позиций ${seen.size}, ходов без шаха ${quiet}, ладью съедают ${lost}, десерт из ${ends.size} позиций, лучший обед ${[...most]}`) }
 { const t = new Chess('8/1R4p1/5k1p/5B1P/1p3KPB/5P2/brn5/8 b - - 2 48'); if (t.moves() + '' !== 'g5+') fail('у чёрных не один ход', t.moves() + ''); t.move('g5+'); if (t.moves().length !== 4 || t.moves().filter(m => m.endsWith('#')).length !== 1) fail('ходы белых', t.moves() + '') }
 { const t = new Chess('4k3/8/8/3p4/8/Q7/8/4K3 w - - 0 1'); t.move('Qd6'); if (!t.get('d5')) fail('ферзь снял пешку') }
 { const t = new Chess('4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1'); for (const m of ['d5', 'Ke2', 'Ke7']) t.move(m); if (t.fen().split(' ')[0] !== '8/4k3/8/3pP3/8/8/4K3/8' || t.moves().some(m => m.startsWith('exd'))) fail('тень жива через ход') }

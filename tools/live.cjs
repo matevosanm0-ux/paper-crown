@@ -1,5 +1,5 @@
 // Проверка живого сайта после выпуска: разделы, уроки, задачи из роликов, задачи дня и партия
-const { chromium } = require('playwright'), { chase, due } = require('./e2e.cjs');
+const { chromium } = require('playwright'), { chase, feast, due } = require('./e2e.cjs');
 const BASE = process.env.BASE || 'https://matevosanm0-ux.github.io/paper-crown/', NEXT = '.foot.ok [data-a=next]';
 (async () => {
   const b = await chromium.launch(); let bad = 0;
@@ -15,6 +15,7 @@ const BASE = process.env.BASE || 'https://matevosanm0-ux.github.io/paper-crown/'
     one('', 'первый урок', async (p, sq) => { await p.click('.cta .big'); await p.click('[data-a=next]'); await sq('e4'); await p.waitForSelector(NEXT); return !(await p.$('.bub.er')); }),
     one('#daily', 'разминка дня', async p => { await p.click('.cta .big'); for (let k = 0; k < 5 && !(await p.$(NEXT)); k++) { await p.click('[data-a=hint]'); await p.click('.sqs .hint'); await p.waitForTimeout(400); } await p.waitForSelector(NEXT); return /2 из 3/.test(await p.textContent(NEXT)); }),
     one('#pip', 'раздел «Видео»', async p => (await p.$$('.foe')).length === await due(p)),
+    one('#feast', 'игра «Голодная ладья»', async p => { await feast(p); return /Пять/.test(await p.textContent('.bub')); }),
     one('#queen', 'задача «Отдай ферзя»', async (p, sq) => { await sq('d5', 'g8'); await p.waitForFunction(() => /Теперь конь/.test(document.querySelector('.bub b')?.textContent), null, { timeout: 9000 }); await sq('h6', 'f7'); await p.waitForSelector(NEXT); return /мат/i.test(await p.textContent('.bub')); }),
     one('#rook', 'задача «Бешеная ладья»', async p => { const r = await chase(p); return r.way.length === 6 && /пат/.test(await p.textContent('.bub')); }),
     one('#shadow', 'задача «Тень пешки»', async (p, sq) => { await p.waitForSelector('.shade'); await sq('h5', 'g6'); await p.waitForSelector(NEXT); return /мат/i.test(await p.textContent('.bub')); }),

@@ -1,5 +1,5 @@
 // Персонажи-фигуры. Один рисунок для приложения и роликов.
-// piece('p','w',{mood,look:[x,y],crown,blink,open}) -> содержимое SVG в поле 100x100; open — рот открыт, пока фигура говорит; wink — подмигивает
+// piece('p','w',{mood,look:[x,y],crown,blink,open}) -> содержимое SVG в поле 100x100; open — рот открыт, пока фигура говорит; wink — подмигивает; gape от 0 до 1 — широко раскрытый рот: сейчас съест; fat — на сколько фигура растолстела (у pieceSVG)
 const INK = '#1c1a38';
 const SKIN = {
   w: { a: '#fffaf0', b: '#f3dcc0', hi: '#ffffff', cheek: '#ff9f8f', line: INK, trim: '#ffd02e' },
@@ -34,9 +34,14 @@ function mouth(cx, cy, s, mood, c) {
     default: return `<path d="M${cx - 5.5 * s} ${cy - .5 * s} Q${cx} ${cy + 5.5 * s} ${cx + 5.5 * s} ${cy - .5 * s}" ${w}/>`;
   }
 }
+// рот во всю ширину: два зуба сверху, язык снизу
+function gulp(cx, cy, s, k, c) {
+  const id = 'c' + (++uid), rx = (6.5 + 6.5 * k) * s, ry = (3 + 7.6 * k) * s, y = cy + 3.2 * k * s, m = `<ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${ry}"`;
+  return `<clipPath id="${id}">${m}/></clipPath>${m} fill="#7c1f3a"/><g clip-path="url(#${id})"><ellipse cx="${cx}" cy="${y + ry * .78}" rx="${rx * .72}" ry="${ry * .52}" fill="#ff7d8c"/><path d="M${cx - 5.6 * s} ${y - ry - 1} h${5 * s} v${(1.5 + 2.6 * k) * s + 1} h${-5 * s}Z M${cx + .6 * s} ${y - ry - 1} h${5 * s} v${(1.5 + 2.6 * k) * s + 1} h${-5 * s}Z" fill="#fff" stroke="${c.line}" stroke-width="${.9 * s}"/></g>${m} fill="none" stroke="${c.line}" stroke-width="${2.1 * s}"/>`;
+}
 const face = (cx, cy, gap, s, o, c) =>
   `<ellipse cx="${cx - gap - 5 * s}" cy="${cy + 8 * s}" rx="${3.6 * s}" ry="${2.3 * s}" fill="${c.cheek}" opacity=".75"/><ellipse cx="${cx + gap + 5 * s}" cy="${cy + 8 * s}" rx="${3.6 * s}" ry="${2.3 * s}" fill="${c.cheek}" opacity=".75"/>` +
-  eyes(cx, cy, gap, s, o.mood, o.look, c, o.blink, o.wink) + mouth(cx, cy + 10.5 * s, s, o.open ? 'talk' : o.mood, c);
+  eyes(cx, cy, gap, s, o.mood, o.look, c, o.blink, o.wink) + (o.gape > .04 ? gulp(cx, cy + 10.5 * s, s, o.gape, c) : mouth(cx, cy + 10.5 * s, s, o.open ? 'talk' : o.mood, c));
 
 // форма: основной цвет, тень справа внутри формы, контур
 function form(d, c, w = 3.4) {
@@ -85,7 +90,7 @@ export function piece(type, color, opt = {}) {
   }
   return s;
 }
-export const pieceSVG = (t, c, o = {}, cls = 'pc') => `<svg class="${cls}" viewBox="-4 -8 108 108" aria-hidden="true">${piece(t, c, o)}</svg>`;
+export const pieceSVG = (t, c, o = {}, cls = 'pc') => `<svg class="${cls}" viewBox="-4 -8 108 108" aria-hidden="true">${o.fat ? `<g transform="translate(${-50 * o.fat} 0) scale(${1 + o.fat} 1)">${piece(t, c, o)}</g>` : piece(t, c, o)}</svg>`;
 // тень пешки: стоит на клетке, через которую пешка перепрыгнула (взятие на проходе). light — для тёмного фона
 export const PAWN = 'M27 94 Q19 94 19 87 Q19 80 27 80 H32 C36.5 71 39 66 39.5 59 H37 Q33 55 37 51 H37.5 A21.5 21.5 0 1 1 62.5 51 H63 Q67 55 63 59 H60.5 C61 66 63.5 71 68 80 H73 Q81 80 81 87 Q81 94 73 94Z';
 export const ghostSVG = ({ light, mood } = {}, cls = 'pc') => {

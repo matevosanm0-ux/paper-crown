@@ -1,11 +1,11 @@
 import { Chess } from './chess.js';
-import { pieceSVG, ghostSVG } from './pieces.js?v=5';
-import { parse, soloMoves, shortest } from './solo.js?v=5';
-import { Board } from './board.js?v=5';
-import { LEVELS, CLIPS, SOON } from './lessons.js?v=5';
-import { mate, targets, prize, hint, take, why, chased } from './coach.js?v=5';
-import { drills } from './drill.js?v=5';
-import { merge, solved, dayStars } from './save.js?v=5';
+import { pieceSVG, ghostSVG } from './pieces.js?v=6';
+import { parse, soloMoves, shortest } from './solo.js?v=6';
+import { Board } from './board.js?v=6';
+import { LEVELS, CLIPS, SOON } from './lessons.js?v=6';
+import { mate, targets, prize, hint, take, why, chased, meal } from './coach.js?v=6';
+import { drills } from './drill.js?v=6';
+import { merge, solved, dayStars } from './save.js?v=6';
 import { DAILY } from './puzzles.js';
 
 /* ---------- данные и язык ---------- */
@@ -58,7 +58,7 @@ const ico = {
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const PIP = (mood, o = {}) => pieceSVG('p', 'w', { mood, crown: true, ...o });
-const who = (w, mood) => (w === 'gh' ? ghostSVG({ light: true, mood }) : w === 'p' ? PIP(mood) : pieceSVG(w, 'w', { mood }));
+const who = (w, mood) => (w === 'gh' ? ghostSVG({ light: true, mood }) : w === 'R' ? pieceSVG('r', 'w', { mood, fat: .32 }) : w === 'p' ? PIP(mood) : pieceSVG(w, 'w', { mood }));
 function toast(t) { let e = $('#toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); app.append(e); } e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); }
 const BOT = 'https://t.me/PaperCrownChessBot';
 async function share(text, to) { const url = BOT + '?startapp' + (to ? '=' + to : ''); if (tg()?.openTelegramLink && url) return tg().openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); try { await navigator.clipboard.writeText(text + (url ? '\n' + url : '')); toast(u('copied')); } catch { toast(text); } }
@@ -158,7 +158,7 @@ function run({ steps, exit, done, at }) {
 
   function step() {
     const s = steps[i]; B = null; acts = { ...com }; if (at) { at.i = i; at.miss = miss; }
-    ({ say: doSay, collect: doCollect, tap: doTap, quiz: doQuiz, move: doMove, line: doLine, chase: doChase })[s.k](s);
+    ({ say: doSay, collect: doCollect, tap: doTap, quiz: doQuiz, move: doMove, line: doLine, chase: doChase, feast: doFeast })[s.k](s);
   }
   function doSay(s) { frame(`<div class="scene" style="grid-row:2/4"><div class="bub">${esc(T(s.text))}</div><div class="floor">${who(s.who, s.mood)}</div></div><div class="foot" style="background:var(--deep)"><button class="big" data-a="next">${u('next')}</button></div>`); if (i) snd('star'); }
 
@@ -244,6 +244,32 @@ function run({ steps, exit, done, at }) {
     }
     set(); hintOn();
   }
+  // обед голодной ладьи: шах, король убегает единственным ходом, ладья отходит и ест, а шах за её спиной даёт слон
+  const YUM = [['Yum!', 'Ням!'], ['Tasty!', 'Вкусно!'], ['Crunch!', 'Хрум!'], ['More!', 'Ещё!'], ['Dessert!', 'Десерт!']];
+  const OOF = [['Oh!', 'Ой!'], ['Again?!', 'Опять?!'], ['Not again!', 'Только не это!'], ["I'm dizzy!", 'Голова кругом!'], ['Enough!', 'Хватит!']];
+  function doFeast(s) {
+    const c = new Chess(s.fen), cap = (...x) => T([`Eaten: ${n}`, `Съедено: ${n}`]) + (x.length ? '. ' + T(x) : ''); let n = 0, runs = 0, r = s.from;
+    stage(s, 'r', 'beg', cap());
+    B = new Board($('#bd'), { lang: S.lang, legal: x => (x === r ? c.moves({ square: x, verbose: true }).map(m => m.to) : []), onMove: act });
+    const set = () => { const m = bmap(c); m[r].o = { mood: 'beg', fat: n * .07 }; B.set(m); B.mark({}); B.locked = false; };
+    const hintOn = () => hintBtn(() => { const to = meal(c, r), m = c.moves({ square: r, verbose: true }).find(m => m.to === to), full = B.marks[r] === 'hint', tip = s.tips[to === 'g7' ? 'back' : to === 'g5' ? 'near' : to === 'h5' ? 'end' : 'eat'];
+      B.mark(full ? { [r]: 'hint', [to]: 'hint' } : { [r]: 'hint' }); if (full) note(T(hint(m, true)), 'tip', 'smile'); else note(T(tip[0]), 'tip', 'smile', T(tip[1])); return !full; });
+    async function act(f, t, drag) {
+      const m = c.move({ from: f, to: t }), b = B, all = c.moves({ verbose: true }), k = kingOf(c, 'b'), by = c.attackers(k, 'w'), bite = all.filter(x => x.captured && x.to === t), ate = m.captured; b.locked = true; calm(); b.hush(); r = t; if (ate) n++;
+      const back = () => { c.undo(); r = f; if (ate) n--; foot(); hintOn(); note(cap(), '', 'beg'); set(); };
+      if (ate) b.mood(f, { gape: 1 }); snd(ate ? 'take' : by.length ? 'check' : 'move'); await b.play(f, t, { instant: drag }); if (ate) b.mood(t, { gape: 0, mood: 'joy', fat: n * .07 }); const yum = () => b.say(t, T(ate === 'q' ? YUM.at(-1) : YUM[(n - 1) % 4]));
+      if (ate === 'q') { if (n < s.real) { wrong(T(s.early), back); return yum(); } // десерт раньше времени: не ошибка, но обед ещё не кончился
+        good(T(n > s.real ? s.best : s.ok), 'r', t); if (n === s.real) { ui.foot.innerHTML = `<div class="pair"><button class="soft" data-a="again">${T(['Find it', 'Найти её'])}</button>${ui.foot.innerHTML}</div>`; acts.again = () => { back(); ui.bar.style.width = (i / steps.length) * 100 + '%'; }; } return yum(); }
+      if (ate) yum();
+      if (!by.length) { err(); return wrong(T(s.quiet), back); }
+      b.mark({ [f]: 'last', [t]: 'last', ...Object.fromEntries(by.map(x => [x, 'ok'])), [k]: 'bad' }); b.mood(k, { mood: 'shock' });
+      if (bite.length) { err(); await wait(450); const x = bite.find(x => x.piece === 'k') || bite[0]; c.move(x.san); snd('take'); await b.play(x.from, x.to); b.mood(x.to, { mood: 'joy' }); return wrong(T(s.lost), () => { c.undo(); back(); }); }
+      note(by.includes(t) ? cap('Check!', 'Шах!') : cap('Bishop checks!', 'Шах от слона!'), 'yes', ate ? 'joy' : 'beg'); await wait(ate ? 900 : 550);
+      if (!b.el.isConnected) return; b.say(k, T(OOF[Math.min(runs++, 1 + runs % 4)]), true); await wait(250); if (!b.el.isConnected) return;
+      const x = all[0]; c.move(x.san); snd('move'); await b.play(x.from, x.to); b.mood(x.to, { mood: runs > 4 ? 'sad' : 'worry' }); b.mood(t, { mood: 'beg' }); b.locked = false;
+    }
+    set(); hintOn();
+  }
   // задача из реальной партии: первый ход делает соперник
   function doLine(s) {
     const [id, fen, line, , theme] = s.pz, mv = line.split(' '); let c = new Chess(fen), k = 0, hits = null, hero; const me = c.turn() === 'w' ? 'b' : 'w';
@@ -304,7 +330,7 @@ const SAY = {
 const pick = a => T(a[Math.floor(Math.random() * a.length)]);
 let side = 'w', worker, asked = 0;
 // у каждого вопроса свой номер: если после «Подсказки» сразу сходить, ответ на старый вопрос не примут за ход соперника
-function ask(fen, level) { const id = ++asked; return new Promise((res, rej) => { try { worker ??= new Worker('engine.js?v=5', { type: 'module' }); const w = worker, on = e => { if (e.data[0] === id) { w.removeEventListener('message', on); res(e.data[1]); } }; w.addEventListener('message', on); w.addEventListener('error', rej, { once: true }); w.postMessage({ id, fen, level }); } catch (e) { rej(e); } }).catch(async () => { worker = null; await wait(60); return (await import('./engine.js?v=5')).think(fen, level); }); }
+function ask(fen, level) { const id = ++asked; return new Promise((res, rej) => { try { worker ??= new Worker('engine.js?v=6', { type: 'module' }); const w = worker, on = e => { if (e.data[0] === id) { w.removeEventListener('message', on); res(e.data[1]); } }; w.addEventListener('message', on); w.addEventListener('error', rej, { once: true }); w.postMessage({ id, fen, level }); } catch (e) { rej(e); } }).catch(async () => { worker = null; await wait(60); return (await import('./engine.js?v=6')).think(fen, level); }); }
 function play() {
   shell(`<main class="pg"><h1>${T(['Who are we playing?', 'С кем сыграем?'])}</h1><div class="seg" role="group">${['w', 'b'].map(c => `<button data-a="side" data-v="${c}" aria-pressed="${side === c}">${u(c === 'w' ? 'white' : 'black')}</button>`).join('')}</div>${S.game ? `<button class="big" data-a="resume">${T(['Continue against', 'Продолжить партию:'])} ${T(FOES[S.game.lv].name)}</button>` : ''}${FOES.map((f, i) => `<button class="foe" data-a="foe" data-v="${i}">${pieceSVG(f.t, 'b', { mood: S.wins[i] ? 'sad' : 'smug' })}<span><h2>${T(f.name)}</h2><small>${T(f.about)}</small>${S.wins[i] ? `<small>${T(['Your wins:', 'Твоих побед:'])} ${S.wins[i]}</small>` : ''}</span></button>`).join('')}${known().length < 5 ? `<button class="soft" data-a="tab" data-v="path">${T(['Learn how the pieces move first', 'Сначала узнать, как ходят фигуры'])}</button>` : ''}</main>`, { side: v => { side = v; play(); }, foe: v => game(+v, side), resume: () => game(S.game.lv, S.game.me, S.game.pgn) });
 }
@@ -344,7 +370,7 @@ const promo = (b, cb, pip) => { const e = document.createElement('div'); e.class
 
 /* ---------- задачи из роликов ---------- */
 function videos() {
-  shell(`<main class="pg"><h1>${T(['From the videos', 'Из роликов'])}</h1><p>${T(['Saw it in a video? Now try it yourself.', 'Видел в ролике? Теперь попробуй сам.'])}</p>${CLIPS.filter(c => !c.from || day() >= c.from || S.done[c.id]).map((c, i) => { const n = S.done[c.id], fresh = !i && !n; return `<button class="foe${fresh ? ' new' : ''}" data-a="clip" data-v="${c.id}">${c.icon === 'gh' ? ghostSVG({ light: !fresh, mood: n && 'joy' }) : c.icon.length === 1 ? pieceSVG(c.icon, 'w', { mood: n ? 'joy' : c.icon === 'r' ? 'beg' : 'smile' }) : PIP(n ? 'joy' : 'worry')}<span>${fresh ? `<b class="tag">${T(['New', 'Новое'])}</b>` : ''}<h2>${T(c.title)}</h2><small>${T(c.about)}</small>${n ? `<em>${ico.star.repeat(n)}</em>` : ''}</span></button>`; }).join('')}<p>${T(['New videos come out here:', 'Новые ролики выходят здесь:'])}</p><div class="row"><button class="soft" data-a="yt">YouTube</button><button class="soft" data-a="tt">TikTok</button></div></main>`,
+  shell(`<main class="pg"><h1>${T(['From the videos', 'Из роликов'])}</h1><p>${T(['Saw it in a video? Now try it yourself.', 'Видел в ролике? Теперь попробуй сам.'])}</p>${CLIPS.filter(c => !c.from || day() >= c.from || S.done[c.id]).map((c, i) => { const n = S.done[c.id], fresh = !i && !n; return `<button class="foe${fresh ? ' new' : ''}" data-a="clip" data-v="${c.id}">${c.icon === 'gh' ? ghostSVG({ light: !fresh, mood: n && 'joy' }) : c.icon.length === 1 ? pieceSVG(c.icon, 'w', n ? { mood: 'joy' } : { mood: c.icon === 'r' ? 'beg' : 'smile', ...c.look }) : PIP(n ? 'joy' : 'worry')}<span>${fresh ? `<b class="tag">${T(['New', 'Новое'])}</b>` : ''}<h2>${T(c.title)}</h2><small>${T(c.about)}</small>${n ? `<em>${ico.star.repeat(n)}</em>` : ''}</span></button>`; }).join('')}<p>${T(['New videos come out here:', 'Новые ролики выходят здесь:'])}</p><div class="row"><button class="soft" data-a="yt">YouTube</button><button class="soft" data-a="tt">TikTok</button></div></main>`,
     { clip: id => lesson(CLIPS.find(c => c.id === id)), yt: () => openUrl('https://www.youtube.com/@PaperCrownChess'), tt: () => openUrl('https://www.tiktok.com/@papercrownchess') });
 }
 

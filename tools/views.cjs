@@ -1,5 +1,5 @@
 // Снимки всех экранов для просмотра глазами: node views.cjs [ru|en] [390x740]. Картинки попадают в tools/shots
-const {open,start,solve,chase,NEXT}=require('./e2e.cjs');const lang=process.argv[2]||'ru',[w,h]=(process.argv[3]||'390x740').split('x').map(Number),pre=`${lang}-${w}-`;
+const {open,start,solve,chase,feast,NEXT}=require('./e2e.cjs');const lang=process.argv[2]||'ru',[w,h]=(process.argv[3]||'390x740').split('x').map(Number),pre=`${lang}-${w}-`;
 const ids='pawn rook bishop queen knight king value check escape mateq mater stale castle passant'.split(' '),all=(n,f=()=>3)=>Object.fromEntries(ids.slice(0,n).map((k,i)=>[k,f(i)])),today=new Date(),d=k=>{const x=new Date(today);x.setDate(x.getDate()-k);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
 const some={done:{pawn:3,rook:2,bishop:3},streak:{n:3,last:d(0)},warm:{[d(1)]:{k:'pr',r:[true,true,true]},[d(2)]:{k:'p',r:[true,true,null]}}};
 const J={
@@ -17,7 +17,7 @@ const J={
  game:[some,'#play',async p=>{await p.click('[data-a=foe][data-v="1"]');await p.waitForTimeout(200);await p.click('[data-s=e2]');await p.waitForTimeout(100)}],
  hint:[{...some,game:{lv:0,me:'w',pgn:'1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6'}},'#play',async p=>{await p.click('[data-a=resume]');await p.click('[data-a=hint]');await p.waitForSelector('.sqs .hint')}],
  promo:[{},'#choice',async p=>{await p.click('[data-s=f7]');await p.click('[data-s=f8]');await p.waitForTimeout(100)}],
- videos:[{done:{locked:1}},'#pip',async()=>{}],
+ videos:[{done:{locked:1,hungry:0}},'#pip',async()=>{}],
  videos1:[{done:{locked:3,crazy:3,shadow:3,pip:2}},'#pip',async()=>{}],
  queen0:[{},'#queen',async p=>{await p.waitForTimeout(200)}],
  queenNo:[{},'#queen',async p=>{await p.click('[data-s=h6]');await p.click('[data-s=f7]');await p.waitForSelector('[data-a=again]');await p.waitForTimeout(150)}],
@@ -25,6 +25,12 @@ const J={
  queenNo2:[{},'#queen',async p=>{await p.click('[data-s=d5]');await p.click('[data-s=g8]');await p.waitForTimeout(1500);await p.click('[data-s=h6]');await p.click('[data-s=g8]');await p.waitForSelector('[data-a=again]');await p.waitForTimeout(150)}],
  queenEnd:[{},'#queen',async p=>{await p.click('[data-s=d5]');await p.click('[data-s=g8]');await p.waitForTimeout(1500);await p.click('[data-s=h6]');await p.click('[data-s=f7]');await p.waitForSelector(NEXT);await p.waitForTimeout(500)}],
  queenWin:[{},'#queen',async p=>{await solve(p,'locked');await p.waitForTimeout(900)}],
+ feast0:[{},'#feast',async p=>{await p.waitForTimeout(200)}],
+ feastLost:[{},'#feast',async p=>{const q=a=>a.reduce((x,s)=>x.then(()=>p.click(`[data-s=${s}]`)),Promise.resolve());await q(['g3','g7']);await p.waitForTimeout(2100);await q(['g7','h7']);await p.waitForSelector('[data-a=again]');await p.waitForTimeout(150)}],
+ feastBite:[{},'#feast',async p=>{const q=a=>a.reduce((x,s)=>x.then(()=>p.click(`[data-s=${s}]`)),Promise.resolve());await q(['g3','g7']);await p.waitForTimeout(2100);await q(['g7','f7']);await p.waitForTimeout(600)}],
+ feastTip:[{},'#feast',async p=>{await p.click('[data-s=g3]');await p.click('[data-s=g7]');await p.waitForTimeout(2100);await p.click('[data-a=hint]');await p.waitForTimeout(100)}],
+ feastFour:[{},'#feast',async p=>{await feast(p,undefined,{slip:false,best:false});await p.waitForTimeout(500)}],
+ feastWin:[{},'#feast',async p=>{await feast(p,undefined,{slip:false});await p.click(NEXT);await p.waitForTimeout(900)}],
  rook0:[{},'#rook',async p=>{await p.waitForTimeout(200)}],
  rookFar:[{},'#rook',async p=>{await p.click('[data-s=b7]');await p.click('[data-s=a7]');await p.waitForSelector('[data-a=again]');await p.waitForTimeout(150)}],
  rookEnd:[{},'#rook',async p=>{await chase(p,undefined,false);await p.waitForTimeout(600)}],

@@ -7,6 +7,7 @@
 //           first — ход соперника, который доска показывает сама перед твоим
 //           в quiz и move: hero — где стоит Пип в короне, shade — клетка с тенью пешки
 // chase   — погоня бешеной ладьи: n шахов подряд, потом король сдаётся и берёт ладью
+// feast   — обед голодной ладьи с клетки from: каждый ход с шахом, ферзь — десерт и конец обеда; real — сколько она съела в настоящей партии
 const say = (who, mood, en, ru, x = {}) => ({ k: 'say', who, mood, text: [en, ru], ...x });
 const collect = (pos, hero, stars, max, en, ru, x = {}) => ({ k: 'collect', pos, hero, stars, max, text: [en, ru], ...x });
 const tap = (pos, targets, en, ru, x = {}) => ({ k: 'tap', pos, targets, text: [en, ru], ...x });
@@ -137,6 +138,20 @@ export const LEVELS = [
 ];
 // новые сверху; end.to — короткий адрес задачи в ссылке ?startapp=; from — день выхода ролика: до него карточки в разделе «Видео» нет, а прямая ссылка работает
 export const CLIPS = [
+  { id: 'hungry', icon: 'r', look: { gape: .8 }, n: 5, from: '2027-01-07', title: ['The hungry rook', 'Голодная ладья'], about: ['It ate 4 in the real game. Can you eat more?', 'В настоящей партии она съела четыре. А сколько съешь ты?'],
+    steps: [{ k: 'feast', from: 'g3', real: 4, cheer: ['Full!', 'Наелась!'], fen: 'r3rnk1/pb3pp1/3ppB1p/7q/1P1P4/4N1R1/P4PPP/4R1K1 w - - 0 26',
+      text: ['Only the rook moves, and every move must be a check. Eat all you can, and keep the queen for dessert.', 'Ходит только ладья, и каждый ход должен быть с шахом. Ешь всё подряд, а ферзя оставь на десерт.'],
+      ok: ['Four, just like in the real game! But the rook missed one free snack there. Can you find it?', 'Четыре, как в настоящей партии! Но одну бесплатную закуску ладья там пропустила. Найдёшь её?'],
+      best: ['Five! That is more than in the real game. The king never had a choice.', 'Пять! Это больше, чем в настоящей партии. У короля ни разу не было выбора.'],
+      quiet: ['That was not a check, so Black has time to defend. Check the king on every move.', 'Это не шах, и чёрные успеют защититься. Каждый ход должен быть с шахом.'],
+      lost: ['Nobody guards the rook there, so it got eaten. Next to the king, only g7 is safe.', 'Там ладью никто не защищает, вот её и съели. Рядом с королём безопасна только клетка g7.'],
+      early: ['After dessert the meal is over, and there is still food on the board. Rewind and eat more.', 'После десерта обед закончится, а на доске ещё есть еда. Отмотай назад и ешь дальше.'],
+      tips: { back: [['Back to the king!', 'Назад к королю!'], ['Stand right next to him again. The bishop guards the rook there, so the king has to run.', 'Встань снова вплотную к нему. Там ладью защищает слон, и королю придётся уйти.']],
+        eat: [['Step aside and eat!', 'Отойди и ешь!'], ['When the rook leaves, the bishop behind it gives check. So the rook can take anything in its row.', 'Когда ладья уходит, шах даёт слон у неё за спиной. Поэтому в своём ряду она может съесть что угодно.']],
+        near: [['Get closer to the queen!', 'Ближе к ферзю!'], ['The row is empty. Step aside once more, but this time stop right beside the queen.', 'В ряду пусто. Отойди ещё раз, но теперь остановись рядом с ферзём.']],
+        end: [['Time for dessert!', 'Пора за десертом!'], ['Nothing else is left to eat with check. Take the queen.', 'Больше с шахом есть нечего. Забирай ферзя.']] } }],
+    end: { who: 'R', h: ['The rook is full', 'Ладья наелась'], p: ['Chess players call this trick the windmill. Carlos Torre beat Emanuel Lasker with it in Moscow in 1925. Want to learn more tricks like this?', 'Шахматисты называют этот приём мельницей. Так Карлос Торре обыграл Эмануила Ласкера в Москве в 1925 году. Хочешь узнать ещё такие приёмы?'], to: 'feast',
+      share: ['A hungry rook and a king in the corner. In the real game the rook ate 4. Can you eat more?', 'Голодная ладья и король в углу. В настоящей партии она съела четыре. Сможешь больше?'] } },
   { id: 'locked', icon: 'q', n: 4, from: '2027-01-05', title: ['Give away the queen', 'Отдай ферзя'], about: ['He has two queens. You have one, and you win by giving her away.', 'У соперника два ферзя. У тебя один, и победить можно, только отдав его.'],
     steps: [move('5r1k/6pp/p5nN/3QP3/q2P4/6P1/1b5P/2q2NK1 w - - 0 42', ['Qg8+'], 'There is only one empty square next to his king. Put your queen there. Then your knight will finish the game.', 'Рядом с королём только одна пустая клетка. Поставь туда ферзя. А потом партию закончит конь.', { hero: 'd4',
       wrong: { '*': ['He has two queens, so now he wins. Rewind and put your queen right next to the king.', 'У него два ферзя, и теперь побеждает он. Отмотай назад и поставь ферзя вплотную к королю.'] },
