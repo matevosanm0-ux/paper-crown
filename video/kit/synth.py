@@ -61,7 +61,7 @@ def arp(ns, t, step, g, bus='sfx', ins=glock):
 
 # ---------- сведение ----------
 def rev(x, g):
-    n = int(.9 * SR); ir = rng.standard_normal((n, 2)) * np.exp(-np.arange(n) / SR * 7.5)[:, None]; L = 2 ** 21; y = np.fft.irfft(np.fft.rfft(x, L, axis=0) * np.fft.rfft(ir, L, axis=0), L, axis=0)[:len(x)]; return x + y * g / np.sqrt(n) * 3
+    n = int(.9 * SR); ir = rng.standard_normal((n, 2)) * np.exp(-np.arange(n) / SR * 7.5)[:, None]; L = 2 ** max(21, int(np.ceil(np.log2(len(x) + n)))); y = np.fft.irfft(np.fft.rfft(x, L, axis=0) * np.fft.rfft(ir, L, axis=0), L, axis=0)[:len(x)]; return x + y * g / np.sqrt(n) * 3
 def tame(x, th): p = np.abs(x).max(1); return x * np.where(p > th, (th + (p - th) * .3) / np.maximum(p, 1e-9), 1)[:, None]
 def save(p, x): w = wave.open(p, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(x, -1, 1) * 32767).astype('<i2').tobytes()); w.close()
 def finish(voice='vo.wav', out='mix_raw.wav', boost=()):  # музыка и эффекты уступают голосу; хвост эха с конца переносится в начало, чтобы повтор был слитным

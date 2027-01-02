@@ -50,6 +50,8 @@ export function puff(x, y, k, r = 60, n = 10, fill = '#fffaf0') { // облак�
 }
 const mark = (d, c) => (x, y, s, k = 1, rot = 0) => k <= 0 ? '' : `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s * k})"><path d="${d}" fill="none" stroke="${C.ink}" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 export const tick = mark('M-46 4 L-12 38 L50 -34', '#4fd69c'), cross = mark('M-36 -36 L36 36 M36 -36 L-36 36', '#ff5d6c');
+// щит с галочкой: эту фигуру защищает другая, брать её нельзя
+export const shield = (x, y, k) => k <= 0 ? '' : `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 -34 C12 -25 22 -22 32 -22 C33 6 24 27 0 38 C-24 27 -33 6 -32 -22 C-22 -22 -12 -25 0 -34Z" fill="${C.sun}" stroke="${C.ink}" stroke-width="6.5" stroke-linejoin="round"/><path d="M-13 2 L-3 13 L15 -9" fill="none" stroke="${C.ink}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 // дуга прыжка от a к b, изгиб к точке c; k — насколько прочерчена
 export function arc(a, c, b, k, op = 1, fill = C.sun) {
   if (k <= 0 || op <= 0) return ''; const P = u => [0, 1].map(i => (1 - u) ** 2 * a[i] + 2 * u * (1 - u) * c[i] + u * u * b[i]), n = 20, L = [...Array(n + 1)].map((_, i) => P(k * i / n)), e = L[n], q = P(Math.max(0, k - .08)), r = Math.atan2(e[1] - q[1], e[0] - q[0]) * 180 / PI;

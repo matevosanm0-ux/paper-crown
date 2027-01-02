@@ -1,0 +1,20 @@
+Ролик 05 «Ладья ест всё». Тексты для публикации.
+
+ПЕРЕД ПУБЛИКАЦИЕЙ
+- Сначала проверить, что задача открывается по адресу https://t.me/PaperCrownChessBot?startapp=feast
+- Если день выхода не 7 января, поменять `from` у карточки `hungry` в `app/lessons.js` и выпустить приложение заново.
+
+YOUTUBE SHORTS
+Название: This Rook Eats EVERYTHING #shorts
+Описание: One rook, one king in the corner, and a lot of snacks. Every time the rook steps aside, the bishop behind it gives check, so the king can only run. A real game: Carlos Torre against Emanuel Lasker, Moscow, 1925. Play it yourself, free: open the link on our channel page. #chess #chesstactics #learnchess
+Первый комментарий: How many did the rook eat: 3, 4 or 5? And if you already play: it missed one more free snack in the real game. Can you find it?
+
+TIKTOK (файл -tiktok.mp4, без приглашения поиграть)
+Текст: This rook eats everything ♟ How many did it eat: 3, 4 or 5? #chess #chesstactics #chesstok #learnchess
+Первый комментарий: And if you already play: it missed one more free snack in the real game. Can you find it?
+Метка «Содержит контент, созданный ИИ»: включить.
+
+НЕ ПОДСКАЗЫВАТЬ В КОММЕНТАРИЯХ ПЕРВЫМИ
+- Сколько съедено: 4 (пешка g7, пешка f7, слон b7, ферзь h5).
+- Как называется приём: мельница (the windmill).
+- Пропущенная закуска: пешка a7, 31.Rxa7+ Kg8 32.Rg7+ Kh8 и только потом Rg5+.

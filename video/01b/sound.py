@@ -22,7 +22,8 @@ step(4, 'Am', .7); line(4, [(1.6, 'A3'), (2.6, 'E3')], pizz, .14, -.2); put(sfx,
 put(mus, 20 * b, bass('D3', .8), .24); line(5, [(.2, 'A3'), (1, 'B3'), (1.7, 'C4'), (2.4, 'D4'), (3.1, 'E4')], pizz, .16, -.1); put(sfx, SLIDE - 1.3, whoosh(1.3), .07, -.1)
 put(sfx, SLIDE, wood(108), .3, .05); put(mus, SLIDE, bass('E2', 1.1), .28); soft(['E3', 'Ab3', 'D4'], SLIDE, T['mate'] - SLIDE + .15, .17)
 # бежать некуда: четыре клетки загораются одна за другой
-for i, n in enumerate(['E4', 'D4', 'C4', 'B3']): put(mus, T['run'] - .05 + i * .24, pizz(n, .5), .13, .2 - .1 * i)
+for i, n in enumerate(['E4', 'D4', 'C4', 'B3']): put(mus, T['run'] - .1 + i * .2, pizz(n, .5), .13, .2 - .1 * i)
+put(sfx, T['run'] + .78, pop(250), .06, -.1); put(sfx, T['run'] + 1.12, wood(170), .15, 0)  # щит: ладью прикрывает конь
 put(mus, T['mate'], bass('A2', 1.2), .22); soft(['A3', 'C4', 'E4'], T['mate'] - .05, 2.3, .18); put(sfx, E['mate'] + .5, wood(165), .08, .1)
 # ход берут назад: ноты спускаются, и снова тепло
 for i, n in enumerate(['G5', 'E5', 'D5', 'C5', 'A4']): put(mus, UNDO + .05 + i * .13, mar(n), .075, .3 - .12 * i)

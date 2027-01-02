@@ -1,0 +1,23 @@
+{"dur": 40.8, "lines": [
+{"id": "rook", "who": "narrator", "text": "This rook", "file": "n_raw.wav", "cut": [0.46, 1.37], "at": 0.2, "tempo": 1},
+{"id": "eats", "who": "narrator", "text": "eats everything.", "file": "n_raw.wav", "cut": [2.02, 3.22], "at": 1.2, "tempo": 1},
+{"id": "cant", "who": "narrator", "text": "The king can't touch it.", "file": "n_raw.wav", "cut": [40.12, 41.5], "at": 3.6, "tempo": 1},
+{"id": "guard", "who": "narrator", "text": "The bishop is guarding it.", "file": "n_raw.wav", "cut": [42.1, 43.38], "at": 5.4, "tempo": 1},
+{"id": "hides", "who": "narrator", "text": "So he hides in the corner.", "file": "n_raw.wav", "cut": [9.3, 10.76], "at": 7.15, "tempo": 1},
+{"id": "trick", "who": "narrator", "text": "Now watch the trick.", "file": "n_raw.wav", "cut": [11.58, 12.66], "at": 9.25, "tempo": 1},
+{"id": "aside", "who": "narrator", "text": "The rook steps aside...", "file": "n_raw.wav", "cut": [13.4, 14.78], "at": 10.85, "tempo": 1},
+{"id": "and", "who": "narrator", "text": "and eats.", "file": "n_raw.wav", "cut": [15.52, 16.44], "at": 12.95, "tempo": 1, "gain": 1.15},
+{"id": "attack", "who": "narrator", "text": "And suddenly, the bishop attacks the king.", "file": "n_raw.wav", "cut": [17.56, 20.0], "at": 14.5, "tempo": 1},
+{"id": "runs", "who": "narrator", "text": "He runs back.", "file": "n_raw.wav", "cut": [20.86, 21.76], "at": 17.45, "tempo": 1},
+{"id": "sodoes", "who": "narrator", "text": "So does the rook.", "file": "n_raw.wav", "cut": [22.5, 23.52], "at": 19.2, "tempo": 1},
+{"id": "corner", "who": "narrator", "text": "Corner.", "file": "n_raw.wav", "cut": [24.36, 25.04], "at": 21.1, "tempo": 1},
+{"id": "snack", "who": "narrator", "text": "Snack.", "file": "n_raw.wav", "cut": [25.9, 26.64], "at": 22.5, "tempo": 1},
+{"id": "back", "who": "narrator", "text": "Back.", "file": "n_raw.wav", "cut": [27.44, 27.96], "at": 25.3, "tempo": 1},
+{"id": "back2", "who": "narrator", "text": "Back.", "file": "n_raw.wav", "cut": [28.74, 29.24], "at": 26.6, "tempo": 1},
+{"id": "corner2", "who": "narrator", "text": "Corner.", "file": "n_raw.wav", "cut": [29.92, 30.48], "at": 28.0, "tempo": 1},
+{"id": "dessert", "who": "narrator", "text": "And for dessert...", "file": "n_raw.wav", "cut": [31.22, 32.06], "at": 29.3, "tempo": 1},
+{"id": "queen", "who": "narrator", "text": "the queen.", "file": "n_raw.wav", "cut": [32.72, 33.38], "at": 32.2, "tempo": 1},
+{"id": "real", "who": "narrator", "text": "A real game.", "file": "n_raw.wav", "cut": [34.38, 35.22], "at": 34.6, "tempo": 1},
+{"id": "moscow", "who": "narrator", "text": "Moscow, nineteen twenty-five.", "file": "n_raw.wav", "cut": [35.94, 37.54], "at": 35.65, "tempo": 1},
+{"id": "how", "who": "narrator", "text": "How many did the rook eat?", "file": "n_raw.wav", "cut": [38.26, 39.54], "at": 37.85, "tempo": 1}
+]}

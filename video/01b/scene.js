@@ -1,12 +1,12 @@
 // Ролик 1, спокойная версия для TikTok. Пешке один шаг до ферзя, но ферзь проигрывает: ладья с b3 встаёт на e3, и это мат. Побеждает одно превращение из трёх оставшихся.
 // Позиция из партии на Lichess. Проверено движком: ферзь, ладья и слон получают мат в один ход. Ответ ролик не показывает: это вопрос зрителю.
 // Правило: одна мысль за раз, мат показываем один раз. Когда камера отъезжает, в темноте всё время виден ферзь: зритель понимает, что доска та же. Вся доска при свете видна только в конце, вместе с вопросом.
-import { C, S, PI, lerp, seg, io, back, puff, cross, at, hop, on, keys, ramp, win, see, stage, reach, glow, txt, piece, voice, player } from '../kit/kit.js';
+import { C, S, PI, lerp, seg, io, back, puff, cross, shield, at, hop, on, keys, ramp, win, see, stage, reach, glow, txt, piece, voice, player } from '../kit/kit.js';
 const DUR = voice.dur, T = {}, E = {}; for (const k in voice.T) [T[k], E[k]] = voice.T[k];
 const bump = (t, a, d) => S(seg(t, a, a + d) * PI), RED = '#ff9f9f', YOURS = '#ffe9ae', THEIRS = '#a9a2ee', EMPTY = '#fff8e2';
 
 /* когда что происходит: b — доля музыки */
-const b = DUR / 56, DREAM = T.queen + .3, BECOME = 12 * b, SLIDE = 24 * b, UNDO = 33 * b, HOME = UNDO + .9, CARDS = E.n + .1, BACK = DUR - .95;
+const b = DUR / 56, DREAM = T.queen + .3, BECOME = 12 * b, SLIDE = 24 * b, UNDO = 33 * b, HOME = UNDO + .9, CARDS = E.n + .1, BACK = DUR - .95, GUARD = T.run + .75;
 
 /* где стоит камера: [x, y, масштаб, поворот, середина кадра] */
 const FACE = (z = 2.78) => [687.5, 150, z, 0, 880], TRAP = (z = 1.5) => [437, 556, z, 0, 880], CLOSE = (z = 2.4) => [687.5, 150, z, 0, 935], QUIZ = (z = 1.04) => [500, 500, z, 0, 1036];
@@ -19,7 +19,7 @@ const card = (p, name, x, k, on, t) => k <= 0 ? '' : `<g transform="translate(${
 
 function draw(t) {
   const cam = keys(t, CAM); if (t > CARDS && t < CARDS + .95) cam.f[1] = (cam.cy - lerp(560, 490, io(seg(t, CARDS, CARDS + .95)))) / cam.z; // верхний край доски не заходит на карточки
-  const dim = ramp(t, NIGHT), end = seg(t, BACK + .2, BACK + .7), undo = io(seg(t, UNDO, UNDO + .8)), F7 = on('f7'), F8 = on('f8'), E4 = on('e4'), E3 = on('e3'), B3 = on('b3');
+  const dim = ramp(t, NIGHT), end = seg(t, BACK + .2, BACK + .7), undo = io(seg(t, UNDO, UNDO + .8)), F7 = on('f7'), F8 = on('f8'), E4 = on('e4'), E3 = on('e3'), B3 = on('b3'), D5 = on('d5');
   // Пип: мечтает, прыгает на последнюю клетку и становится ферзём; потом ход берут назад, и он прыгает обратно
   const back0 = UNDO + .3, crowned = t >= BECOME && t < back0, pop = t < BECOME ? 0 : back(seg(t, BECOME, BECOME + .26)), j = t < UNDO ? hop(t, 'f7', 'f8', BECOME - .5, BECOME, 44) : hop(t, 'f8', 'f7', back0 + .1, HOME - .1, 40);
   const moving = (t > BECOME - .7 && t < BECOME) || (t >= back0 && t < HOME + .1), mated = win(t, SLIDE - .05, UNDO + .45, .2), q0 = T.loses + .12;
@@ -36,14 +36,16 @@ function draw(t) {
   const rook = { type: 'r', c: 'b', x: lerp(B3.x, E3.x, sl), y: B3.y, h: 120, k: krook, big: .26, mood: 'smug', look: [.9, sl > .9 ? -.8 : -.1], rot: -5 * S(sl * PI) };
   // чёрный король: в конце видно, кого побеждать
   const foe = win(t, T.wins + .55, BACK + .2), ek = { type: 'k', c: 'b', ...on('e6'), h: 120, k: foe, op: lerp(1, .3, dim), mood: foe > .3 && t > CARDS ? 'worry' : 'smug', look: foe > .3 ? see(on('e6'), F8) : [0, 0] };
-  const units = [...(dk > 0 ? [dream] : []), pip, king, rook, ek, ...[['p', 'b', 'd7'], ['p', 'b', 'c6'], ['n', 'b', 'd5'], ['r', 'w', 'h7'], ['p', 'w', 'e5'], ['p', 'w', 'd4']].map(([type, c, s]) => ({ type, c, ...on(s), k: 0, op: lerp(1, .3, dim) }))];
+  const gk = win(t, GUARD - .1, UNDO + .45, .25), knight = { type: 'n', c: 'b', ...on('d5'), h: 120, k: gk, big: .2, op: lerp(1, .3, dim * (1 - gk)), mood: gk > .3 ? 'smug' : 'smile', look: gk > .3 ? [.5, .8] : [0, 0], lift: 10 * bump(t, GUARD + .05, .35) };
+  const units = [...(dk > 0 ? [dream] : []), pip, king, rook, ek, knight, ...[['p', 'b', 'd7'], ['p', 'b', 'c6'], ['r', 'w', 'h7'], ['p', 'w', 'e5'], ['p', 'w', 'd4']].map(([type, c, s]) => ({ type, c, ...on(s), k: 0, op: lerp(1, .3, dim) }))];
   // язык цвета: светлая клетка — твоя фигура, фиолетовая — чужая, розовая — под ударом
-  const shut = ['f5', 'f4', 'f3', 'd3'].map((s, i) => [s, T.run - .1 + i * .24]), aim = win(t, T.slide + .3, SLIDE + .1, .25), out = shut.map(([s, a]) => [s, [win(t, a, UNDO + .45, .2) * .66, RED]]), tiles = { f8: [crowned ? pip.k : 0, YOURS], f7: [t > HOME - .3 ? io(seg(t, HOME - .3, HOME)) : 0, YOURS], e4: [kking, mated > .3 ? RED : YOURS], b3: [krook * (1 - sl), THEIRS], e3: [mated > .3 ? mated : aim, mated > .3 ? THEIRS : EMPTY], e6: [foe, THEIRS], ...Object.fromEntries(out) };
+  const shut = ['f5', 'f4', 'f3', 'd3'].map((s, i) => [s, T.run - .15 + i * .2]), aim = win(t, T.slide + .3, SLIDE + .1, .25), out = shut.map(([s, a]) => [s, [win(t, a, UNDO + .45, .2) * .66, RED]]), tiles = { f8: [crowned ? pip.k : 0, YOURS], f7: [t > HOME - .3 ? io(seg(t, HOME - .3, HOME)) : 0, YOURS], e4: [kking, mated > .3 ? RED : YOURS], b3: [krook * (1 - sl), THEIRS], e3: [mated > .3 ? mated : aim, mated > .3 ? THEIRS : EMPTY], e6: [foe, THEIRS], d5: [gk, THEIRS], ...Object.fromEntries(out) };
   // клетка превращения: корона, а после возврата хода — вопрос
   const ask = seg(t, T.else + 1.35, T.else + 1.65) * (1 - seg(t, BACK + .02, BACK + .27)), crownK = t < T.else + 2 ? 1 - ask : seg(t, BACK + .33, BACK + .62), gold = t < BECOME ? 1 : io(seg(t, back0 + .1, back0 + .4)), beat = .5 + .5 * S(t * PI / b);
   const goal = gold <= 0 ? '' : `<g opacity="${gold}"><rect x="${F8.x - 62}" y="${F8.y - 62}" width="125" height="125" fill="${C.sun}"/><rect x="${F8.x - 55}" y="${F8.y - 55}" width="110" height="110" rx="10" fill="none" stroke="#fffaf0" stroke-width="${5 + 2 * beat}"/>${crownK > 0 && dk < 1 ? `<path opacity="${t < BECOME ? (t < DREAM + .3 ? 1 - dk : 0) : io(seg(t, HOME - .3, HOME))}" transform="translate(${F8.x} ${F8.y + 4}) scale(${1.75 * crownK}) translate(-50 -15)" d="M33 24L29 4l12 9 9-13 9 13 12-9-4 20q-17 6-34 0z" fill="#fff3b0" stroke="${C.ink}" stroke-width="2.6" stroke-linejoin="round"/>` : ''}${ask > 0 ? txt('?', F8.x, F8.y + 34, 98, { k: back(ask) }) : ''}</g>`;
   const under = glow(F8.x, F8.y, 120, .6 * gold * (1 - dim)) + goal + reach([B3.x + 54, B3.y + 4], [E3.x - 52, E3.y + 4], io(seg(t, T.slide, T.slide + .6)), win(t, T.slide - .02, SLIDE - .3, .25)) + (t > BECOME - .05 && t < BECOME + .7 ? puff(F8.x, F8.y + 10, seg(t, BECOME - .05, BECOME + .6), 82, 12) : '');
-  const over = shut.map(([s, a]) => cross(...at(s), .5, back(seg(t, a + .04, a + .26)) * (1 - seg(t, UNDO, UNDO + .25)))).join(''); // сюда королю нельзя
+  const over = shut.map(([s, a]) => cross(...at(s), .5, back(seg(t, a + .04, a + .26)) * (1 - seg(t, UNDO, UNDO + .25)))).join('') // сюда королю нельзя
+    + reach([D5.x + 12, D5.y + 62], [E3.x - 50, E3.y - 26], io(seg(t, GUARD, GUARD + .4)), win(t, GUARD - .05, UNDO + .2, .2), '#b9b2ff') + shield(E3.x + 46, E3.y + 30, .84 * back(seg(t, GUARD + .35, GUARD + .6)) * (1 - seg(t, UNDO, UNDO + .25))); // и ладью не взять: её прикрывает конь
   // надписи: одна за раз. Первая стоит сверху с самого первого кадра, чтобы было понятно и без звука
   const q1 = Math.max(1 - io(seg(t, T.if - .3, T.if - .05)), io(seg(t, DUR - .32, DUR - .04))), q2 = win(t, T.if - .03, E.loses + .35, .18), q3 = win(t, T.loses - .05, E.loses + .35, .18);
   const head = (q1 > 0 ? `<g opacity="${q1}" transform="translate(0 430) scale(1 -1)"><rect width="1080" height="430" fill="url(#gC)"/></g>` + txt("DON'T BECOME", 500, 256, 106, { op: q1 }) + txt('A QUEEN!', 500, 370, 124, { fill: C.sun, op: q1 }) : '') + (q2 > 0 ? txt('IF HE DOES IT...', 500, 246, 90, { op: q2 }) : '') + (q3 > 0 ? txt('HE LOSES', 500, 358, 118, { fill: '#ff8f97', op: q3, k: lerp(.85, 1, back(seg(t, T.loses - .05, T.loses + .15))) }) : '');
